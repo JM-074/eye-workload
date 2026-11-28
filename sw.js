@@ -1,11 +1,11 @@
-/* 单据采集统计 · 离线缓存（v2 · 支持 https 子目录部署）
+/* 单据采集统计 · 离线缓存（v3 · 支持 https 子目录部署）
    ★ v2 关键修复：导航请求改为「网络优先」。
    v1 对所有同源 GET 一律 cache-first，覆盖上传新版 index.html 后，
    老用户手机会一直命中旧缓存、拿不到新版——部署到静态托管后这是最隐蔽的坑。
    现在：联网时导航总是取最新 index.html（并顺手回写缓存），断网才回退缓存；
    图标/manifest 等静态资源仍 cache-first，离线可用。
    以后每发新版，把 CACHE 名里的版本号 +1 即可让旧缓存整体失效。 */
-const CACHE = 'doc-ocr-ios-v2';
+const CACHE = 'doc-ocr-ios-v3';
 const ASSETS = [
   './', './index.html', './manifest.webmanifest',
   './apple-touch-icon.png', './icon-192.png', './icon-512.png'

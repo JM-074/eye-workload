@@ -383,6 +383,11 @@ textarea{resize:vertical;min-height:78px;line-height:1.7}
         </div>
         <div class="muted" style="margin-top:10px;line-height:1.5">质控会实时提示「四角没入镜 / 太暗 / 太糊」，绿框亮起再按快门；不自动抓拍。</div>
         <div class="muted" style="margin-top:14px" id="scanModeHint">演示模式：使用模拟识别结果，不联网</div>
+        <div id="ocrBusy" class="hidden" style="margin-top:12px;padding:12px;border-radius:10px;background:#FFF6E8;border:1px solid #F0D9A8">
+          <div style="font-size:14px;color:#8A5A12;font-weight:600" id="ocrBusyText">识别中…</div>
+          <div class="muted" style="margin-top:6px;line-height:1.5">最长等 15 秒；没响应会自动给出原因，不用一直等。</div>
+          <button class="btn btn-g btn-sm" style="margin-top:10px" data-act="ocrCancel">取消识别</button>
+        </div>
       </div>
     </div>
 
@@ -668,15 +673,20 @@ textarea{resize:vertical;min-height:78px;line-height:1.7}
         <option value="direct">腾讯云直连（实验 · 可能被浏览器跨域拦截）</option>
         <option value="mock">演示模式（模拟识别，零配置、不联网）</option>
         <option value="manual">本机录入（仅无网兜底 · 字段全手填）</option>
-        <option value="direct">腾讯云直连（实验 · 可能被浏览器跨域拦截）</option>
       </select>
       <div id="cfgRelay" class="hidden">
         <label class="fl">中转接口 URL</label>
         <input type="url" id="cfgUrl" placeholder="https://your-worker.workers.dev/ocr" autocapitalize="off" autocorrect="off" spellcheck="false">
         <div class="muted" style="margin-top:7px;line-height:1.55">
-          <b>必填</b>：填了才能联网自动识别。部署方法见随包 README 与 ocr-relay-worker.js（已配 CORS，支持 <code>file://</code> 直开调用）；
-          接口只返回文字块 JSON，字段抽取与可信度把控在本机完成。
+          <b>必填</b>：填了才能联网自动识别。部署方法见《联网OCR地址_3步拿到》与 ocr-relay-worker.js（已配 CORS）。
         </div>
+        <div class="notice notice-blue" style="margin-top:10px;line-height:1.6">
+          <b>⚠ 别填错</b>：这里要的是 <b>OCR 中转接口</b>（形如 <code>https://xxx.workers.dev</code>），
+          <b>不是打开软件用的网址</b>（<code>github.io</code> / <code>pages.dev</code> 那个是页面地址）。
+          把页面地址填进来，点识别就会一直转圈没反应。
+        </div>
+        <button class="btn btn-g btn-sm" style="margin-top:10px" data-act="testRelay">▶ 测试这个接口能不能通（8 秒）</button>
+        <div id="relayTestResult" class="muted" style="margin-top:8px;line-height:1.55"></div>
         <label class="fl">可选 · 接口令牌</label>
         <input type="password" id="cfgToken" placeholder="留空则不发 Authorization" autocapitalize="off">
       </div>
@@ -850,6 +860,8 @@ const CONFIG = {
     { key:'suture',     label:'结膜拆线' }
   ],
   EYE_OPTIONS: ['右眼','左眼','双眼'],
+  // ★ 联网识别最长等待：弱网 / 地址填错时 fetch 自己不会报错，必须主动兜底
+  OCR_TIMEOUT_MS: 15000,
   // 单据头字段：4 个患者字段（当日核对用）+ 单据日期
   // capture：把「抬头行」文字块拼起来后按标签捕获，OCR 把一行拆成多块也能拼回
   // alwaysReview：患者字段一律人工确认——手写姓名/涂改性别，错一个字当天就对不上账
@@ -970,6 +982,52 @@ let toastTimer;
 function toast(msg){
   const t=$('#toast'); t.textContent=msg; t.classList.add('on');
   clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('on'),2300);
+}
+// ★ v10.2：识别期间给一个常驻可见的状态条（不会 2 秒就消失让人以为卡死）
+function busy(msg){
+  S.scan.ocrBusy=true;
+  const b=$('#ocrBusy'); if(b){ $('#ocrBusyText').textContent=msg; b.classList.remove('hidden'); }
+  toast(msg);
+  clearTimeout(toastTimer);   // 常驻，直到 endBusy
+}
+function endBusy(){
+  S.scan.ocrBusy=false;
+  const b=$('#ocrBusy'); if(b) b.classList.add('hidden');
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>$('#toast').classList.remove('on'),1200);
+}
+function choiceBox(title,text,buttons){
+  return new Promise(res=>{
+    $('#sheetTitle').textContent=title;
+    $('#sheetBody').innerHTML='<div style="padding:14px 0;font-size:14.5px;line-height:1.7;white-space:pre-line">'+esc(text)+'</div>';
+    $('#sheetFoot').innerHTML='<div style="display:flex;flex-wrap:wrap;gap:8px;width:100%">'+
+      buttons.map((b,i)=>'<button class="btn '+(b.primary?'btn-p':'btn-g')+'" style="flex:1 1 40%" data-act="choiceBtn" data-i="'+i+'">'+esc(b.label)+'</button>').join('')+'</div>';
+    $('#mask').classList.remove('hidden'); $('#sheet').classList.remove('hidden');
+    window.__choice = idx => {
+      $('#mask').classList.add('hidden'); $('#sheet').classList.add('hidden');
+      window.__choice=null; res((buttons[idx]||{}).key);
+    };
+  });
+}
+function diagnoseOcrError(msg){
+  let why='', how='';
+  if(/超时|没收到响应/.test(msg)){
+    why='请求发出去了，但一直没收到响应（已自动超时）。';
+    how='① 最常见：把「打开软件用的网址」（jm-074.github.io / xxx.pages.dev）填进了「中转接口 URL」——那是页面地址，不是 OCR 接口。\n'+
+        '② OCR 接口是另一个 Worker 地址，形如 https://xxx.workers.dev，需要按《联网OCR地址_3步拿到》部署一次。\n'+
+        '③ workers.dev 在国内可能连不上：切蜂窝数据、或开无痕标签页再试。\n'+
+        '④ 到「设置」点「▶ 测试这个接口能不能通」，8 秒内出结果，不用反复拍单据。';
+  }else if(/不是 JSON|HTTP 4|HTTP 5/.test(msg)){
+    why='这个地址能连上，但它返回的是网页或错误页，不是 OCR 接口。';
+    how='请确认填的是 Worker 的 https://xxx.workers.dev，而不是 GitHub Pages / 仓库 / 软件本身的网址。';
+  }else if(/无法连接|Failed to fetch|NetworkError|Load failed/.test(msg)){
+    why='网络层就没连上。';
+    how='检查 https、切蜂窝数据、开无痕标签页重试；或到「设置」点「▶ 测试这个接口能不能通」。';
+  }else{
+    why='识别接口没有正常返回结果。';
+    how='到「设置」点「▶ 测试这个接口能不能通」；或临时切「本机录入」先把手头的活干完。';
+  }
+  return why+'\n\n原话：'+msg+'\n\n'+how+
+    '\n\n提示：选「改用本机录入」可完全不联网，门诊号 / 性别 / 年龄手填，统计与导出照常。';
 }
 function confirmBox(title,text,okText,danger,cancelText){
   return new Promise(res=>{
@@ -1291,17 +1349,40 @@ function mockBlocks(){
   const blocks=rows.map(r=>({text:r[0],x:r[1],y:r[2],w:r[3],h:r[4],confidence:r[5]}));
   return { ok:true, api:'MOCK', text:blocks.map(b=>b.text).join(' '), blocks, elapsed:120 };
 }
+// ★ v10.2：弱网 / 地址填错时 fetch 可能永远挂着不 settle，必须自己超时 + 可取消
+function fetchWithTimeout(url,opts,ms){
+  const timeout=Number(ms||CONFIG.OCR_TIMEOUT_MS)||15000;
+  const ctrl=new AbortController();
+  window.__ocrAbort=ctrl; window.__ocrCancelled=false;
+  let settled=false;
+  const timer=setTimeout(()=>{ if(!settled) ctrl.abort(); },timeout);
+  return fetch(url,Object.assign({},opts,{signal:ctrl.signal})).catch(err=>{
+    if(window.__ocrCancelled) throw new Error('__CANCELLED__');
+    if(err && err.name==='AbortError')
+      throw new Error('识别超时：'+Math.round(timeout/1000)+' 秒没收到响应。多半是中转地址填错、不可达，或当前网络连不上该域名。');
+    throw new Error('无法连接识别接口：'+((err&&err.message)||err));
+  }).finally(()=>{ settled=true; clearTimeout(timer); window.__ocrAbort=null; });
+}
+async function readJsonSafe(resp){
+  const txt=await resp.text();
+  try{ return JSON.parse(txt); }
+  catch(e){
+    const isHtml=/^\s*<(!doctype|html)/i.test(txt);
+    throw new Error('识别接口返回的不是 JSON'+(isHtml?'（返回的是网页）':'')+
+      '。请确认「中转接口 URL」填的是 OCR Worker 地址，而不是打开软件用的网址');
+  }
+}
 async function relayOCR(dataUrl,cfg){
   const url=String(cfg.url||'').trim();
   if(!url) throw new Error('请先在「设置」填写中转接口 URL');
   const headers={'Content-Type':'application/json'};
   if(cfg.token) headers['Authorization']='Bearer '+cfg.token;
-  const resp=await fetch(url,{
+  const resp=await fetchWithTimeout(url,{
     method:'POST', headers,
     body:JSON.stringify({ image:base64Of(dataUrl), mode:cfg.api||'handwriting' })
   });
-  if(!resp.ok) throw new Error('识别接口返回 HTTP '+resp.status);
-  const j=await resp.json();
+  if(!resp.ok) throw new Error('识别接口返回 HTTP '+resp.status+'。若填的是 github.io / pages.dev，那是软件网址不是 OCR 接口');
+  const j=await readJsonSafe(resp);
   if(j.ok===false) throw new Error(j.msg||'识别接口返回失败');
   if(!Array.isArray(j.blocks)) throw new Error('识别接口缺少 blocks 数组，请检查返回格式');
   return j;
@@ -1335,7 +1416,7 @@ async function tencentDirect(dataUrl,cfg){
   const sig=Array.from(await hmac(kSigning,stringToSign)).map(x=>x.toString(16).padStart(2,'0')).join('');
   const auth='TC3-HMAC-SHA256 Credential='+cfg.sid+'/'+date+'/'+service+'/tc3_request, '+
              'SignedHeaders='+signedHeaders+', Signature='+sig;
-  const resp=await fetch('https://'+host,{
+  const resp=await fetchWithTimeout('https://'+host,{
     method:'POST',
     headers:{'Content-Type':'application/json; charset=utf-8','Host':host,
              'X-TC-Action':action,'X-TC-Version':version,'X-TC-Timestamp':String(ts),
@@ -2182,7 +2263,7 @@ async function recognize(){
     go('settings'); if($('#cfgUrl')) $('#cfgUrl').focus();
     return;
   }
-  toast('识别中…');
+  busy('识别中…（最长等 15 秒，超时会自动给原因）');
   try{
     const result=await runOCR(S.scan.image,(S.scan.frame||{}).method);
     const th=Number(S.settings.threshold)||0.9;
@@ -2197,10 +2278,21 @@ async function recognize(){
     renderScan();
     if(d.pending>0) toast(d.pending+' 项待确认，请点选项目并填执行人');
   }catch(err){
-    toast(err.message||'识别失败');
-    confirmBox('识别失败',(err.message||'未知错误')+
-      '\n\n联网 OCR 请在「设置」填好中转接口 URL（https）；仅临时无网时可切「本机录入」全手填，或切「演示模式」看流程。','知道了',false);
-  }
+    const msg=(err&&err.message)||'识别失败';
+    if(msg==='__CANCELLED__'){ toast('已取消识别'); return; }
+    endBusy();   // 弹诊断前先撤掉「识别中」，避免两个状态同时挂着
+    const act=await choiceBox('识别没完成',diagnoseOcrError(msg),[
+      {key:'settings',label:'去检查设置',primary:true},
+      {key:'manual',label:'改用本机录入'},
+      {key:'retry',label:'重试'}
+    ]);
+    if(act==='settings'){ go('settings'); if($('#cfgUrl')) $('#cfgUrl').focus(); }
+    else if(act==='manual'){
+      S.settings.mode='manual'; syncSettingsUI(); refreshModeLabels();
+      toast('已切「本机录入」：三项手填即可，不联网');
+      await recognize();
+    } else { await recognize(); }
+  }finally{ endBusy(); }
 }
 function onHeadInput(key,value){
   const f=CONFIG.HEAD_FIELDS.find(x=>x.key===key);
@@ -3020,12 +3112,61 @@ async function clearAll(){
   toast('本次数据已清空');
 }
 
+/* v10.2：接口自检 / 探活。用 1×1 空白图，不发送任何单据或患者信息 */
+async function testRelayUrl(){
+  const out=$('#relayTestResult'); if(!out) return;
+  const raw=String($('#cfgUrl').value||'').trim();
+  S.settings.url=raw; S.settings.token=String($('#cfgToken').value||'').trim();
+  const httpWarn = !/^https:\/\//i.test(raw)
+    ? '<span style="color:#B4691A">⚠ 当前是 http：iOS Safari 可能拦截，正式使用建议 https；内网 / 本地调试可继续。</span><br>' : '';
+  const say=(html)=>{ out.innerHTML=httpWarn+html; };
+  if(!raw){ say('<span style="color:#B4691A">请先填 URL</span>'); return; }
+  let u; try{ u=new URL(raw); }catch(e){ say('<span style="color:#C0392B">✗ URL 格式不对</span>'); return; }
+  const here=(location.hostname||'').toLowerCase();
+  // 同源不必然是「软件网址」：内网常把 ocr-relay-node.js 挂在同一台机器的 /ocr 上。
+  // 只有 host 是 github.io，或同源且路径指向页面本身（空 / / /index.html）才拦。
+  const isPageItself = u.hostname.toLowerCase()===here &&
+    (u.pathname==='' || u.pathname==='/' || /\/index\.html$/i.test(u.pathname));
+  if(/\.github\.io$/i.test(u.hostname) || isPageItself){
+    say('<span style="color:#C0392B"><b>⚠ 这看起来是「打开软件用的网址」，不是 OCR 接口。</b></span><br>'+
+        '软件网址只负责显示页面；OCR 接口是另一个 Worker 地址（形如 https://xxx.workers.dev）。'+
+        '请按《联网OCR地址_3步拿到》部署一次，或临时切「本机录入」先用。');
+    return;
+  }
+  say('正在测试…（最多 8 秒，只发一张 1×1 空白图）');
+  try{
+    const tiny='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==';
+    const headers={'Content-Type':'application/json'};
+    if(S.settings.token) headers['Authorization']='Bearer '+S.settings.token;
+    const resp=await fetchWithTimeout(raw,{method:'POST',headers,
+      body:JSON.stringify({image:base64Of(tiny),mode:'handwriting'})},8000);
+    if(!resp.ok){ say('<span style="color:#C0392B">✗ HTTP '+resp.status+'</span>：地址能连上但被拒绝，确认是不是 Worker 的 OCR 接口'); return; }
+    const txt=await resp.text();
+    let j; try{ j=JSON.parse(txt); }catch(e){
+      say('<span style="color:#C0392B">✗ 返回的不是 JSON（多半是网页地址填错了）</span>'); return;
+    }
+    if(j.ok===false) say('<span style="color:#1E7A4B">✓ 接口可达</span>（返回业务提示「'+
+      esc(j.msg||'测试图无效')+'」属正常，空白测试图本就识别不出内容）');
+    else say('<span style="color:#1E7A4B">✓ 接口通了</span>，可以回拍照页录单');
+  }catch(e){
+    const m=(e&&e.message)||'失败';
+    if(m==='__CANCELLED__') say('已取消');
+    else say('<span style="color:#C0392B">✗ '+esc(m)+'</span>');
+  }
+}
+
 /* ---------------------------------------------------------------- 事件委托 */
 document.addEventListener('click', async e=>{
   const t=e.target.closest('[data-act]'); if(!t) return;
   const a=t.dataset.act, k=t.dataset.k, id=t.dataset.id, v=t.dataset.v, i=t.dataset.i;
   switch(a){
     case 'go': go(v); break;
+    case 'testRelay': await testRelayUrl(); break;
+    case 'choiceBtn': if(window.__choice) window.__choice(Number(i)); break;
+    case 'ocrCancel':
+      if(window.__ocrAbort){ window.__ocrCancelled=true; window.__ocrAbort.abort(); }
+      else { endBusy(); }
+      break;
     case 'toggleFrameView': S.scan.showRaw=!S.scan.showRaw; renderScan(); break;
     case 'viewUpload': {
       const up=S.lastUpload||{};
