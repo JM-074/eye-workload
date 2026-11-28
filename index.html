@@ -1,0 +1,3180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>眼科工作量统计</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="眼科工作量">
+<meta name="theme-color" content="#1F3A5F">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="icon" href="data:,">
+<link rel="manifest" href="./manifest.webmanifest">
+<style>
+:root{
+  --nav:#1F3A5F; --nav2:#2E5C8A; --teal:#009E7E; --red:#D9372C;
+  --bg:#F4F6FA; --card:#FFFFFF; --line:#E7ECF3; --text:#1B2431;
+  --muted:#8A94A6; --sub:#66738A; --warn:#F0A030; --ok:#2E8B57;
+  --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;
+  font-size:15px;line-height:1.55;-webkit-text-size-adjust:100%}
+body{overscroll-behavior-y:none}
+#app{padding-top:calc(var(--safe-t) + 52px);padding-bottom:calc(64px + var(--safe-b) + 12px);min-height:100%}
+.topbar{position:fixed;top:0;left:0;right:0;z-index:30;height:calc(var(--safe-t) + 52px);
+  padding-top:var(--safe-t);background:var(--nav);color:#fff;display:flex;align-items:center;
+  justify-content:center;font-size:17px;font-weight:600;letter-spacing:.5px}
+.topbar .tb-left{position:absolute;left:14px;bottom:12px;font-size:13px;font-weight:400;opacity:.85}
+.topbar .tb-right{position:absolute;right:14px;bottom:12px;font-size:13px;font-weight:400;opacity:.9}
+.view{display:none;padding:0 0 8px}.view.on{display:block}
+.card{background:var(--card);border-radius:16px;padding:18px;margin:14px 14px 0;
+  box-shadow:0 3px 16px rgba(31,58,95,.06)}
+.card-title{font-size:16px;font-weight:600;color:var(--nav);margin-bottom:12px;
+  display:flex;align-items:center;justify-content:space-between;gap:8px}
+.muted{color:var(--muted);font-size:12.5px}.sub{color:var(--sub);font-size:13px}
+.strong{font-weight:600}.danger{color:var(--red)}.ok{color:var(--ok)}
+.row{display:flex;align-items:center;gap:10px}
+.between{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.flex1{flex:1;min-width:0}
+.divider{height:1px;background:var(--line);margin:14px 0}
+.hero{background:linear-gradient(135deg,#1F3A5F,#2E5C8A);color:#fff;padding:26px 20px 30px}
+.hero h1{font-size:23px;margin:0;font-weight:600;letter-spacing:1px}
+.hero .hero-sub{font-size:13px;opacity:.75;margin-top:5px}
+.hero .mode{display:inline-block;margin-top:14px;font-size:11.5px;padding:4px 12px;
+  border-radius:100px;background:rgba(255,255,255,.18)}
+.hero .mode.mock{background:rgba(240,160,48,.3)}
+.kpis{display:flex}.kpi{flex:1;text-align:center}
+.kpi .n{font-size:22px;font-weight:600;color:var(--nav);line-height:1.3}
+.kpi .l{font-size:11.5px;color:var(--muted);margin-top:3px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.gitem{padding:12px 8px;border-radius:12px}
+.gitem:active{background:#F2F5FA}
+.gi{width:38px;height:38px;border-radius:12px;color:#fff;font-size:17px;font-weight:600;
+  display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+.g1{background:var(--nav2)}.g2{background:var(--ok)}.g3{background:#D98A2B}.g4{background:#7C8AA0}
+.gt{font-size:14.5px;font-weight:500}.gd{font-size:11.5px;color:var(--muted);margin-top:2px}
+.banner{display:flex;align-items:center;gap:12px;margin:14px 14px 0;padding:16px;
+  background:linear-gradient(120deg,#FFF7E8,#FFFDF7);border:1.5px solid #F3D9A8;border-radius:16px}
+.banner:active{opacity:.75}
+.bi{width:42px;height:42px;flex:none;border-radius:13px;background:#D98A2B;color:#fff;
+  font-size:22px;display:flex;align-items:center;justify-content:center}
+.bt{font-size:15px;font-weight:600;color:#8A5A12}
+.badge{font-size:10.5px;font-weight:400;background:#F6E2BC;color:#8A5A12;
+  padding:1px 8px;border-radius:100px;margin-left:6px}
+.bd{font-size:12px;color:#A8844F;margin-top:3px;line-height:1.45}
+.barr{font-size:26px;color:#C79A57}
+.tip{font-size:13px;color:var(--sub);padding:4px 0}
+.notice{margin-top:13px;padding:11px 13px;background:#FFF7E8;color:#A86A00;font-size:12.5px;border-radius:10px;line-height:1.6}
+.notice-blue{background:#EDF3FB;color:#2E5C8A}
+
+label.fl{display:block;font-size:13px;color:var(--sub);margin:14px 0 6px}
+input[type=text],input[type=number],input[type=date],input[type=url],input[type=password],select,textarea{
+  width:100%;font-size:15px;font-family:inherit;color:var(--text);background:#F7F9FC;
+  border:1.5px solid var(--line);border-radius:11px;padding:11px 13px;outline:none;
+  -webkit-appearance:none;appearance:none}
+input:focus,select:focus,textarea:focus{border-color:var(--nav2);background:#fff}
+textarea{resize:vertical;min-height:78px;line-height:1.7}
+.btn{display:block;width:100%;border:none;border-radius:12px;font-size:15.5px;font-weight:500;
+  font-family:inherit;padding:13px 0;text-align:center;cursor:pointer}
+.btn-p{background:var(--nav);color:#fff}.btn-p:active{background:#16304f}
+.btn-p:disabled{background:#B8C2D0;color:#fff}
+.btn-g{background:#fff;color:var(--nav);border:1.5px solid var(--nav);padding:12px 0}
+.btn-r{background:#fff;color:var(--red);border:1.5px solid #F0B4AE;padding:12px 0}
+.btn-sm{font-size:13px;padding:9px 0;border-radius:10px}
+.btn-row{display:flex;gap:10px;margin-top:14px}.btn-row>*{flex:1}
+
+/* 可信度标签行 */
+.fr{padding:12px 0 6px;border-bottom:1px solid var(--line)}
+.fr.warn{background:#FFFBF3;border-left:4px solid var(--warn);padding-left:11px;border-radius:8px}
+.fr.flash{background:#FFF0C9;box-shadow:0 0 0 3px rgba(240,160,48,.22)}
+.fr-head{display:flex;align-items:center;gap:6px;margin-bottom:7px}
+.fr-label{font-size:13.5px;color:var(--sub)}.fr-req{color:var(--red)}
+.tag{display:inline-block;font-size:11px;padding:1px 9px;border-radius:7px;line-height:1.7;white-space:nowrap}
+.tag-warn{background:#FFF3E0;color:#C77700}.tag-ok{background:#E8F5EC;color:var(--ok)}
+.tag-info{background:#EAF0F8;color:var(--nav)}.tag-red{background:#FDECEA;color:var(--red)}
+.tag-teal{background:#E4F5F0;color:#007A61}
+.fr-tag{margin-left:auto}
+.fr-raw{font-size:11.5px;color:#A0A8B6;padding:5px 3px 0}
+
+/* 拍照 / 预览 */
+.pick{padding:22px 18px 30px;text-align:center}
+.pick h2{font-size:20px;color:var(--nav);margin:0}
+.pick .ps{font-size:12.5px;color:var(--muted);margin-top:6px}
+.frame{position:relative;height:290px;background:#E9EEF5;border-radius:16px;margin:22px 0;
+  display:flex;align-items:center;justify-content:center;color:#9DAABB;font-size:13px;overflow:hidden}
+.frame img{width:100%;height:100%;object-fit:contain}
+.corner{position:absolute;width:26px;height:26px;border:3px solid var(--nav2)}
+.c1{top:12px;left:12px;border-right:0;border-bottom:0;border-radius:6px 0 0 0}
+.c2{top:12px;right:12px;border-left:0;border-bottom:0;border-radius:0 6px 0 0}
+.c3{bottom:12px;left:12px;border-right:0;border-top:0;border-radius:0 0 0 6px}
+.c4{bottom:12px;right:12px;border-left:0;border-top:0;border-radius:0 0 6px 0}
+.prev{display:flex;gap:12px;padding:14px}
+.prev img{width:110px;height:145px;object-fit:contain;background:#E9EEF5;border-radius:10px;flex:none}
+.prev-side{flex:1;display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+
+/* 待确认清单 */
+.review-card{border:1.5px solid #F3D9A8}
+.ri{background:#FFFBF3;border:1.5px solid #F3DFBC;border-radius:12px;padding:13px;margin-bottom:11px}
+.ri.done{background:#F4FAF6;border-color:#CFEBD9}
+.ri.flash{box-shadow:0 0 0 4px rgba(240,160,48,.25)}
+.ri-line{display:flex;font-size:13px;padding:3px 0;gap:8px}
+.ri-k{width:74px;flex:none;color:var(--muted);font-size:12.5px}
+.ri-v{flex:1;word-break:break-all;color:var(--sub)}
+.ri-v.s{color:var(--nav);font-weight:600}
+.ri-btns{display:flex;gap:9px;margin-top:11px}
+.ri-btns>*{flex:1;text-align:center;font-size:13px;padding:9px 0;border-radius:9px;cursor:pointer}
+.rb-ok{background:#D98A2B;color:#fff}.rb-edit{background:#fff;color:var(--nav);border:1.5px solid #D8E0EB}
+
+/* 项目勾选区 */
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px}
+.sec-title{font-size:14.5px;font-weight:600;color:var(--nav)}
+.chk{display:flex;align-items:flex-start;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.chk:last-child{border-bottom:none}
+.box{width:24px;height:24px;flex:none;border:2px solid #C9D4E3;border-radius:7px;
+  display:flex;align-items:center;justify-content:center;font-size:15px;color:#fff;background:#fff;margin-top:2px}
+.chk.on .box{background:var(--teal);border-color:var(--teal)}
+.chk-main{flex:1;min-width:0}
+.chk-name{font-size:14.5px;color:var(--text)}
+.chk-hint{font-size:11.5px;color:var(--muted);margin-top:1px}
+.chk-exec{margin-top:9px}
+.eye-row{display:flex;gap:7px;margin-top:9px;flex-wrap:wrap}
+.eye{flex:1;min-width:64px;text-align:center;font-size:13px;padding:8px 0;border-radius:9px;
+  background:#F2F5FA;color:var(--sub);border:1.5px solid transparent}
+.eye.on{background:#E4F5F0;color:#007A61;border-color:#9FD8C7;font-weight:600}
+.exec-pick{display:flex;gap:7px;align-items:center}
+.exec-pick select,.exec-pick input{flex:1;min-width:0;font-size:14px;padding:9px 11px}
+.exec-back{font-size:12px;color:var(--nav2);white-space:nowrap;padding:8px 2px}
+.exec-label{font-size:12px;color:var(--muted);margin-bottom:5px;display:block}
+.treat-exec{background:#F7FAFC;border:1.5px dashed #CFDCE9;border-radius:12px;padding:12px;margin-top:12px}
+.bulk{background:#EDF7F3;border:1.5px solid #BFE3D6;border-radius:12px;padding:12px;margin-bottom:12px}
+.bulk-label{font-size:12px;color:#007A61;margin-bottom:9px;line-height:1.5}
+.bulk-btns{display:flex;gap:8px;margin-top:9px}.bulk-btns>*{flex:1}
+.xtab{width:100%;border-collapse:collapse;font-size:12px;margin-top:4px}
+.xtab th{background:#F2F5FA;color:#66738A;font-size:11px;font-weight:600;padding:7px 4px;text-align:center;border-bottom:1px solid var(--line)}
+.xtab td{padding:7px 4px;text-align:center;border-bottom:1px solid var(--line);color:var(--sub)}
+.xtab td.nm{text-align:left;color:var(--text);min-width:92px;font-size:12px}
+.xtab tr.cat td{background:#EAF1F8;color:#1F3A5F;font-weight:600;text-align:left;font-size:11.5px;padding:5px 6px}
+.xtab tr.focus td.nm{border-left:3px solid var(--teal);font-weight:600}
+.xtab .star{font-size:9px;background:#E4F5F0;color:#007A61;padding:1px 5px;border-radius:5px;margin-left:3px}
+.xtab .cell{display:inline-block;min-width:22px;padding:3px 6px;border-radius:7px;background:#E4F5F0;color:#007A61;font-weight:700;cursor:pointer}
+.xtab .zero{color:#C3CBD8}.xtab td.tt{font-weight:700;color:var(--nav)}
+.xtab tr.sum td{background:#F7FAFC;font-weight:700;color:var(--nav)}
+.xtab tr.cat-sub td{background:#EDF7F2;color:#136B4C;font-weight:700;border-top:1.5px solid #B9E2CF}
+.xtab tr.cat-sub td.nm{font-size:11.5px}
+#statDateRow{display:flex;align-items:center;gap:10px;margin-top:10px}
+#statDateRow .muted{flex:none;font-size:12.5px}
+#statDateRow input{flex:1;min-width:0}
+.home-jump{margin-top:10px;color:var(--nav2);font-size:12.5px;cursor:pointer}
+/* ---- v7 按日对比 ---- */
+.cmp-date-row{display:flex;align-items:flex-end;gap:8px;margin:10px 0 12px}
+.cmp-date-row>div{flex:1;min-width:0}
+.cmp-date-row .muted{display:block;font-size:11.5px;margin-bottom:5px}
+.cmp-date-row input{width:100%;font-size:13px;padding:9px}
+.cmp-date-row .btn{flex:0 0 62px;width:62px;font-size:12px;padding:9px 0;margin:0}
+.cmp-tab th{font-size:11px}
+.cmp-v{font-size:16px;font-weight:700;color:var(--nav);line-height:1.25}
+.cmp-b{font-size:10.5px;color:var(--muted);line-height:1.45;margin-top:1px;white-space:nowrap}
+.cmp-d-up{color:#007A61;font-weight:700}.cmp-d-down{color:#C25E28;font-weight:700}
+.cmp-d-flat{color:#A6B0BF;font-weight:600}
+.cmp-tab tr.sum .cmp-v{color:#136B4C}
+.cmp-tab tr.zero-day td{color:#A6B0BF}
+.more-line{text-align:center;color:var(--nav2);font-size:13px;padding:14px;cursor:pointer;
+  background:#F7FAFC;border-radius:10px;margin-top:10px}
+.xrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}
+.xrow select{width:130px;flex:none;font-size:13px;padding:8px}
+.mixbar{background:#FFF6E8;border:1.5px solid #F2C98A;border-radius:12px;padding:11px 12px;margin-bottom:12px;font-size:12.5px;color:#8A5A17;line-height:1.6}
+.mixbar b{font-size:13px;color:#A25B00}.mix-line{margin-top:5px;color:#1F3A5F;font-weight:600}
+.mix-tip{margin-top:5px}
+.sig-thumb{display:flex;align-items:center;gap:8px;margin-top:8px;padding:6px;background:#fff;border:1px solid var(--line);border-radius:9px}
+.sig-thumb span{font-size:11px;color:#8A94A6;flex:none}
+.sig-thumb img{height:36px;max-width:170px;object-fit:contain;cursor:zoom-in;background:#FAFBFD}
+.hint-line{font-size:11.5px;color:#007A61;margin-bottom:6px;line-height:1.5}
+.bulk-note{font-size:11.5px;color:#8A5A17;margin-top:9px;line-height:1.55}
+.count-pill{display:inline-block;background:#E4F5F0;color:#007A61;font-size:12px;
+  padding:3px 11px;border-radius:100px;font-weight:600}
+
+/* 明细 / 样本 */
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.filters>*{flex:1;min-width:100px}
+.filters .f-clear{flex:0 0 auto;min-width:0}
+.rec{padding:14px;cursor:pointer}
+.rec:active{background:#FAFBFD}
+.rec-no{font-size:15.5px;font-weight:600;color:var(--nav)}
+.rec-meta{font-size:12px;color:var(--muted);margin-top:3px}
+.rec-line{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:14px}
+.rec-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.mini{font-size:11px;background:#EDF3FB;color:#2E5C8A;padding:2px 8px;border-radius:6px}
+.mini.t{background:#E4F5F0;color:#007A61}
+.rec-foot{font-size:11.5px;color:var(--muted);margin-top:8px}
+.empty{text-align:center;color:var(--muted);padding:56px 24px;font-size:13.5px;white-space:pre-line}
+.seg{display:flex;background:#F2F5FA;border-radius:11px;padding:4px;gap:2px;flex-wrap:wrap}
+.seg div{flex:1;min-width:64px;text-align:center;font-size:12.5px;color:var(--sub);
+  padding:9px 4px;border-radius:8px;cursor:pointer}
+.seg div.on{background:#fff;color:var(--nav);font-weight:600;box-shadow:0 1px 5px rgba(31,58,95,.1)}
+.bar{margin-bottom:14px;cursor:pointer}.bar-t{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+.bar-t span:last-child{color:var(--sub);font-size:12.5px}
+.track{height:9px;background:#EDF1F7;border-radius:100px;overflow:hidden}
+.fill{height:100%;background:linear-gradient(90deg,#2E5C8A,#4C86C0);border-radius:100px;min-width:3px}
+.fill.teal{background:linear-gradient(90deg,#009E7E,#43C6A8)}
+.trend{display:flex;align-items:flex-end;height:130px;gap:3px;padding-top:10px}
+.tcol{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end}
+.tbar{width:100%;max-width:20px;background:#8FB3DC;border-radius:4px 4px 0 0;min-height:2px}
+.tl{font-size:9px;color:var(--muted);margin-top:4px;white-space:nowrap;transform:scale(.85)}
+.cmp{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:12px}
+.cmp th,.cmp td{padding:8px 6px;text-align:left;border-bottom:1px solid var(--line);word-break:break-all}
+.cmp th{background:#F2F5FA;color:var(--sub);font-size:11.5px;font-weight:600}
+.cmp tr.bad td{background:#FFF3F0}
+.si{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid var(--line)}
+.si img{width:52px;height:66px;object-fit:contain;background:#E9EEF5;border-radius:8px;flex:none}
+.si-del{color:var(--red);font-size:13px;padding:10px 4px;cursor:pointer}
+.drill{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+.drill-row{display:flex;justify-content:space-between;font-size:13px;padding:5px 0}
+
+/* 底部 tabbar */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;height:calc(58px + var(--safe-b));
+  padding-bottom:var(--safe-b);background:#fff;border-top:1px solid var(--line);
+  display:flex;box-shadow:0 -2px 12px rgba(31,58,95,.05)}
+.tabbar div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:2px;font-size:10.5px;color:var(--muted);cursor:pointer}
+.tabbar div.on{color:var(--nav);font-weight:600}
+.tabbar .ti{font-size:19px;line-height:1}
+
+/* 弹层 */
+.mask{position:fixed;inset:0;background:rgba(15,26,42,.5);z-index:40}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;background:#fff;
+  border-radius:20px 20px 0 0;max-height:86vh;display:flex;flex-direction:column}
+.sheet-h{padding:16px 18px 12px;border-bottom:1px solid var(--line);display:flex;
+  align-items:center;justify-content:space-between;font-size:16px;font-weight:600;color:var(--nav)}
+.sheet-b{overflow-y:auto;padding:0 18px 10px;-webkit-overflow-scrolling:touch}
+.sheet-f{padding:12px 18px calc(16px + var(--safe-b));border-top:1px solid var(--line);display:flex;gap:10px}
+.toast{position:fixed;left:50%;bottom:calc(90px + var(--safe-b));transform:translateX(-50%);
+  z-index:60;background:rgba(20,32,50,.92);color:#fff;font-size:13.5px;padding:10px 18px;
+  border-radius:100px;max-width:80%;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+.hidden{display:none!important}
+.foot{height:20px}
+/* ---- v5 拍照质控 ---- */
+#qcPanel{position:fixed;inset:0;z-index:50;background:#0C1219;display:flex;flex-direction:column;
+  padding-top:var(--safe-t);padding-bottom:var(--safe-b)}
+.qc-top{display:flex;align-items:center;gap:10px;padding:10px 14px;color:#fff;font-size:14px;font-weight:600}
+.qc-top .qc-x{margin-left:auto;color:#C9D4E2;font-size:13px;font-weight:400}
+.qc-stage{position:relative;flex:1;min-height:0;overflow:hidden;background:#000}
+.qc-stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center}
+#qcView{z-index:1}#qcOverlay{z-index:2}
+.qc-badge{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:3;
+  padding:8px 16px;border-radius:100px;font-size:13.5px;font-weight:600;white-space:nowrap;
+  box-shadow:0 4px 16px rgba(0,0,0,.35);transition:background .2s,color .2s}
+.qc-badge.bad{background:#FDE8E6;color:#A3332B}
+.qc-badge.warn{background:#FFF2D6;color:#8A5A17}
+.qc-badge.ok{background:#DCF5E9;color:#136B4C}
+.qc-badge.pulse{animation:qcpulse .45s ease-out}
+@keyframes qcpulse{0%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.09)}100%{transform:translateX(-50%) scale(1)}}
+.qc-guide{position:absolute;inset:8%;z-index:3;border:1.5px dashed rgba(255,255,255,.42);
+  border-radius:8px;pointer-events:none}
+.qc-bottom{padding:12px 14px;background:#0C1219}
+.qc-tip{color:#9FB0C4;font-size:12.5px;line-height:1.6;min-height:38px}
+.qc-btns{display:flex;gap:10px;margin-top:8px}
+.qc-btns .btn{flex:1}
+#qcCaptureBtn{transition:background .2s,box-shadow .2s}
+#qcCaptureBtn.qc-ready{box-shadow:0 0 0 3px rgba(90,214,164,.35)}
+.qc-hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <span class="tb-left" id="tbLeft">本次会话 · 不保存</span>
+  <span id="tbTitle">眼科工作量统计</span>
+  <span class="tb-right" id="tbRight">演示</span>
+</div>
+
+<div id="app">
+  <!-- ================= v5 拍照质控全屏面板 ================= -->
+  <div id="qcPanel" class="hidden">
+    <div class="qc-top">
+      <span>拍照质控</span>
+      <span class="qc-x" data-act="qcClose">✕ 关闭</span>
+    </div>
+    <div class="qc-stage">
+      <canvas id="qcView"></canvas>
+      <canvas id="qcOverlay"></canvas>
+      <video id="qcVideo" playsinline muted autoplay
+        style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none"></video>
+      <canvas id="qcWork" width="760" height="760" style="display:none"></canvas>
+      <div class="qc-guide" id="qcGuide"></div>
+      <div class="qc-badge warn" id="qcBadge">正在开启摄像头…</div>
+    </div>
+    <div class="qc-bottom">
+      <div class="qc-tip" id="qcTip">把 A5 单据放平、四角完整入镜；绿框亮起时再按快门。系统不会替你自动拍。</div>
+      <div class="qc-btns">
+        <button class="btn btn-p" data-act="qcCapture" id="qcCaptureBtn">拍照（仍由你按）</button>
+        <button class="btn btn-g" data-act="qcFallback">改用系统相机</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 首页 ================= -->
+  <section class="view on" id="v-home">
+    <div class="hero">
+      <h1>眼科工作量统计</h1>
+      <div class="hero-sub">一张单 → 多条明细 · 按执行人 × 项目计数</div>
+      <div class="mode" id="heroMode">演示模式</div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>今日概览</span><span class="muted" data-act="refreshHome">点击刷新 ↻</span></div>
+      <div class="kpis">
+        <div class="kpi"><div class="n" id="kCount">0</div><div class="l">今日操作次数</div></div>
+        <div class="kpi"><div class="n" id="kDocs">0</div><div class="l">单据数</div></div>
+        <div class="kpi"><div class="n" id="kStaff">0</div><div class="l">执行人数</div></div>
+      </div>
+      <div class="home-jump" data-act="goTodayStats">查看今日分类明细（大类 → 子项目 → 执行人）→</div>
+    </div>
+    <div class="card">
+      <div class="card-title">快捷操作</div>
+      <div class="grid">
+        <div class="gitem" data-act="go" data-v="scan"><div class="gi g1">拍</div><div class="gt">拍照录入</div><div class="gd">存证 → 点选项目 → 提交</div></div>
+        <div class="gitem" data-act="go" data-v="records"><div class="gi g2">单</div><div class="gt">单据明细</div><div class="gd">筛选 · 改执行人 · 作废</div></div>
+        <div class="gitem" data-act="go" data-v="stats"><div class="gi g3">统</div><div class="gt">工作量统计</div><div class="gd">按人 / 项目 / 日期</div></div>
+        <div class="gitem" data-act="go" data-v="samples"><div class="gi g4">✎</div><div class="gt">手写样本</div><div class="gd">标定用照片采集</div></div>
+        <div class="gitem" data-act="go" data-v="verify" style="grid-column:span 2"><div class="gi g2">✓</div><div class="gt">当日核对</div><div class="gd">纸单 ↔ 系统 · 防漏传 / 重复 · 含患者四字段</div></div>
+      </div>
+    </div>
+    <div class="banner" data-act="go" data-v="samples">
+      <div class="bi">✎</div>
+      <div class="flex1">
+        <div class="bt">做数据标定<span class="badge" id="sampleCount">0 份</span></div>
+        <div class="bd">采集填好的手写实物照；发到对话里给我量坐标，详见样本页说明</div>
+      </div>
+      <div class="barr">›</div>
+    </div>
+    <div class="card">
+      <div class="card-title">口径与隐私</div>
+      <div class="tip">· 每个勾选 / 完成的项目各算 <b>1 次</b>，一张单可产生多条明细</div>
+      <div class="tip">· 检查 3 项各有独立执行人；治疗 9 项整块共用 1 个执行人</div>
+      <div class="tip">· <b>同一张单可多人分做</b>（如视力彭恋云、裂隙灯李卫林），已加逐行笔迹对照与一键套用护栏</div>
+      <div class="tip">· <b>拍照质控</b>：实时提示四角没入镜 / 太暗 / 太糊，绿框亮起再按快门，不自动抓拍</div>
+      <div class="tip">· 勾选框由人工点选（OCR 不识别勾选），执行人用固定名单 + 临时手输</div>
+      <div class="tip">· 患者四字段<b>采集用于当日核对</b>：OCR 预填后强制人工确认；统计与明细 CSV 不含患者信息</div>
+      <div class="tip">· 拍摄即自动取景（四角透视校正），抗画面漂移；校正失败自动退回原图并提示</div>
+    </div>
+    <div class="foot"></div>
+  </section>
+
+  <!-- ================= 拍照录入 ================= -->
+  <section class="view" id="v-scan">
+    <div id="scanPick">
+      <div class="pick">
+        <h2>拍摄检查治疗单</h2>
+        <div class="ps">放平 · 四角完整入镜 · 光线均匀 · 别开闪光灯</div>
+        <div class="frame" id="pickFrame">
+          <span>拍好后在这里预览</span>
+          <div class="corner c1"></div><div class="corner c2"></div>
+          <div class="corner c3"></div><div class="corner c4"></div>
+        </div>
+        <button class="btn btn-p" data-act="takePhoto">拍照录入</button>
+        <button class="btn btn-g" style="margin-top:10px" data-act="qcOpen" id="qcOpenBtn">◎ 开启拍照质控（推荐）</button>
+        <div class="btn-row">
+          <button class="btn btn-g" data-act="pickAlbum">从相册选择</button>
+          <button class="btn btn-g" data-act="go" data-v="settings">人员名单 / 设置</button>
+        </div>
+        <div class="muted" style="margin-top:10px;line-height:1.5">质控会实时提示「四角没入镜 / 太暗 / 太糊」，绿框亮起再按快门；不自动抓拍。</div>
+        <div class="muted" style="margin-top:14px" id="scanModeHint">演示模式：使用模拟识别结果，不联网</div>
+      </div>
+    </div>
+
+    <div id="scanConfirm" class="hidden">
+      <div class="card prev">
+        <img id="prevImg" src="" alt="单据预览">
+        <div class="prev-side">
+          <span class="tag tag-info" id="prevTag">OCR 已识别</span>
+          <span class="tag tag-ok" id="frameBadge" style="margin-top:8px">自动取景</span>
+          <div class="muted" style="margin-top:10px;line-height:1.5">点图片可放大对照原单笔迹与勾选</div>
+          <button class="btn btn-g btn-sm" data-act="toggleFrameView" id="frameViewBtn" style="margin-top:8px">看原图</button>
+          <button class="btn btn-g btn-sm" style="margin-top:auto" data-act="scanReset">重新拍照</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>① 单据信息</span><span class="muted">门诊号 / 性别 / 年龄 仅用于当日核对</span></div>
+        <div id="headFields"></div>
+        <div class="muted" id="headNote" style="margin-top:10px"></div>
+        <div class="notice notice-blue"><b>联网 OCR 自动抓取</b> 门诊号 / 性别 / 年龄 / 单据日期，三项均强制人工确认；<b>姓名不采集</b>，照片上的姓名区域仍默认在上传前打码，识别服务读不到。OCR 不识别勾选，请在下方手工点选。若机构要求更严，到「设置」把打码档位改成「全部打码」。</div>
+        <button class="btn btn-g btn-sm hidden" id="viewUploadBtn" style="margin-top:10px" data-act="viewUpload">查看实际上传的图（已打码）↗</button>
+      </div>
+
+      <div class="card">
+        <div class="sec-head">
+          <span class="sec-title">② 检查项目 <span class="count-pill" id="checkCount">0 项</span></span>
+          <span class="muted">每项 1 个执行人</span>
+        </div>
+        <div class="bulk">
+          <div class="bulk-label">⚠ 已发现<b>多人分做</b>的单据：视力 / 裂隙灯 / 散瞳 / 治疗区可能分属不同人（如图 28–31）。一键套用只适用于<b>本单确由同一人完成</b>时；否则请逐行对照「本行笔迹」选人。</div>
+          <div id="bulkExec"></div>
+          <div class="bulk-btns">
+            <button class="btn btn-g btn-sm" data-act="applyAllChecks">一键应用到全部检查项</button>
+            <button class="btn btn-g btn-sm" data-act="applyWholeDoc">全单同一人（含治疗区）</button>
+          </div>
+          <div class="bulk-btns">
+            <button class="btn btn-p btn-sm" data-act="applyExecHints">按各项目历史常用逐项预填（可改）</button>
+          </div>
+          <div class="bulk-note">「历史常用」只按本机已录单据统计、标在下拉里供参考，不会替你定人；视力常由护士测、裂隙灯常由医生查这类规律要由你最终确认。</div>
+        </div>
+        <div class="mixbar hidden" id="mixBar"></div>
+        <div id="checkList"></div>
+      </div>
+
+      <div class="card">
+        <div class="sec-head">
+          <span class="sec-title">③ 治疗项目 <span class="count-pill" id="treatCount">0 项</span></span>
+          <span class="muted">9 项共用 1 个执行人</span>
+        </div>
+        <div id="treatList"></div>
+        <div class="treat-exec">
+          <span class="exec-label">治疗区执行人（整块共用）</span>
+          <div id="treatExec"></div>
+        </div>
+      </div>
+
+      <div class="card review-card" id="reviewCard">
+        <div class="card-title">
+          <span>待人工确认 · 低于 <span id="thText">90%</span></span>
+          <span class="tag tag-warn" id="pendingTag">0 项未确认</span>
+        </div>
+        <div class="muted" style="margin-bottom:12px">OCR 低可信字段、临时手输姓名、缺执行人的项目都要逐条确认后才能提交</div>
+        <div id="reviewList"></div>
+      </div>
+
+      <div class="card">
+        <div class="between">
+          <span class="sub">本次将记入</span>
+          <span class="count-pill" id="totalCount">0 次操作</span>
+        </div>
+        <div class="notice hidden" id="submitNotice"></div>
+        <div class="btn-row"><button class="btn btn-p" id="submitBtn" data-act="submit">确认提交</button></div>
+      </div>
+      <div class="foot"></div>
+    </div>
+  </section>
+
+  <!-- ================= 单据明细 ================= -->
+  <section class="view" id="v-records">
+    <div class="card">
+      <div class="filters">
+        <input type="date" id="fStart" aria-label="开始日期">
+        <input type="date" id="fEnd" aria-label="结束日期">
+        <button class="btn btn-g btn-sm f-clear" data-act="clearFilter">清除</button>
+      </div>
+      <div class="filters" style="margin-top:9px">
+        <input type="text" id="fKw" placeholder="搜门诊号 / 执行人 / 项目">
+        <button class="btn btn-p btn-sm f-clear" style="padding:9px 18px" data-act="reloadRecords">查询</button>
+      </div>
+    </div>
+    <div class="between" style="padding:16px 18px 4px">
+      <span class="muted" id="recTotal">共 0 张单</span>
+      <span class="muted" data-act="exportCsv">导出明细 CSV ↗</span>
+    </div>
+    <div id="recList"></div>
+    <div class="foot"></div>
+  </section>
+
+  <!-- ================= 统计 ================= -->
+  <section class="view" id="v-stats">
+    <div class="card">
+      <div class="muted" style="margin-bottom:7px">时间范围</div>
+      <div class="seg" id="segRange"></div>
+      <div id="statDateRow" class="hidden">
+        <span class="muted">统计日期</span>
+        <input type="date" id="statDate">
+      </div>
+      <div class="muted" style="margin:15px 0 7px">确认状态（最终确认在「明细 / 核对」里逐单标记）</div>
+      <div class="seg" id="segFinal"></div>
+      <div class="muted" style="margin:15px 0 7px">分组维度（辅助视图）</div>
+      <div class="seg" id="segGroup"></div>
+    </div>
+    <div class="card" style="border:1.5px solid #9FD8C7">
+      <div class="card-title"><span>★ 按单据项目汇总（大类 → 子项目 × 执行人）</span><span class="muted" data-act="exportCrossCsv">导出汇总 CSV ↗</span></div>
+      <div class="muted" style="margin-bottom:10px">两个大类分组：检查项目（视力 / 裂隙灯为重点、散瞳）+ 治疗项目（9 项），逐个子项目列各执行人次数，每类末尾有<b>大类小计</b>。选「今日 / 指定日」即为单日工作量。点数字可逐条改执行人，改完自动重算</div>
+      <div id="crossBox"></div>
+      <div class="muted" id="crossHint" style="margin-top:10px;font-size:12.5px;line-height:1.6"></div>
+      <div class="notice notice-blue" style="margin-top:12px">0 次的项目也全部列出，便于确认「确实没做」而不是漏勾。人工修改会写回单据并留痕。</div>
+    </div>
+    <div class="card" style="border:1.5px solid #F2C98A">
+      <div class="card-title"><span>⇄ 按日对比（大类小计）</span><span class="muted" data-act="exportDayCompareCsv">导出对比 CSV ↗</span></div>
+      <div class="muted" style="margin-bottom:8px">同一执行人在两天里「检查项目 / 治疗项目」各做了多少次。格内大字为 <b>A 日</b>，小字为 <b>B 日</b> 与 <b>Δ = A − B</b>；默认今日 vs 昨日，可改任意两天</div>
+      <div class="cmp-date-row">
+        <div><span class="muted">A 日（本期）</span><input type="date" id="cmpDateA"></div>
+        <div><span class="muted">B 日（对照）</span><input type="date" id="cmpDateB"></div>
+        <button class="btn btn-g btn-sm" data-act="cmpSwap">互换</button>
+      </div>
+      <div id="cmpBox"></div>
+      <div class="muted" id="cmpHint" style="margin-top:10px;font-size:12.5px;line-height:1.6"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>关键指标</span><span class="muted" id="scopeText"></span></div>
+      <div class="kpis">
+        <div class="kpi"><div class="n" id="sOps">0</div><div class="l">操作次数</div></div>
+        <div class="kpi"><div class="n" id="sDocs">0</div><div class="l">单据数</div></div>
+        <div class="kpi"><div class="n" id="sStaff">0</div><div class="l">执行人数</div></div>
+      </div>
+      <div class="muted" id="sMixedLine" style="margin-top:12px;font-size:12.5px;line-height:1.6"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>分组汇总</span><span class="muted">点条形可下钻 · Top 8</span></div>
+      <div id="barList"></div>
+      <div class="drill hidden" id="drillBox"></div>
+    </div>
+    <div class="card" id="trendCard">
+      <div class="card-title">每日操作次数趋势</div>
+      <div class="trend" id="trendBox"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">口径说明</div>
+      <div class="tip">· 每个勾选 / 完成的项目各算 1 次；散瞳眼别（右/左/双）不额外加次</div>
+      <div class="tip">· 已作废整单的所有明细均不计入</div>
+      <div class="tip">· 临时手输姓名经「别名归一」并入标准人员后计数</div>
+      <div class="tip">· 汇总主表按<b>两个大类 → 下面子项目 × 执行人</b>生成：检查项目 3 项（视力/裂隙灯为重点）+ 治疗项目 9 项，每类末尾给出按执行人的大类小计</div>
+      <div class="tip">· 时间范围新增<b>今日 / 指定日</b>：按单据上的日期精确取单日；本月/近30天/近90天/全部仍按原口径（只有起始、无截止）</div>
+      <div class="tip">· <b>按日对比</b>独立于上方时间范围，按单据日期取两天，沿用「确认状态」筛选；只看两个大类小计，差值 Δ = A 日 − B 日</div>
+      <div class="tip">· 点汇总表数字可逐条改执行人；也可在明细里逐单「最终确认」，统计支持只取已确认单据</div>
+      <div class="tip">· 全部在本机内存聚合，不上传任何数据；患者四字段不参与统计</div>
+    </div>
+    <div class="foot"></div>
+  </section>
+
+  <!-- ================= 手写样本 / 标定 ================= -->
+  <section class="view" id="v-samples">
+    <div class="card" style="border:1.5px solid #A9C6E4">
+      <div class="card-title">📌 怎么把标定样本交给我</div>
+      <div class="tip"><b>要传的是「填好的手写实物照」，不是空白模板</b>——空白 docx 你已经给过，版式信息够了；我要看的是真实勾选长什么样、笔迹落在哪个位置。</div>
+      <div class="tip">· <b>何时</b>：现在就能传；正式启用自动识别之前给到即可。勾选已改人工点选，<b>不标定也能正常开工</b>，标定只让日期/门诊号自动带出、少打字。</div>
+      <div class="tip">· <b>从哪传</b>：把照片<b>直接发到这个对话里</b>（像之前发院徽那样贴图或拖文件）。本页采集的样本只存你手机，不会自动同步给我。</div>
+      <div class="tip">· <b>多少张</b>：5~10 张，尽量覆盖不同人笔迹、不同勾选方式（打勾 / 涂黑 / 画圈）。</div>
+      <div class="tip">· <b>拍法</b>：A5 单据放平四角入镜、光线均匀不开闪光灯；<b>患者姓名/性别/年龄请打码</b>，勾选框与手写执行人务必保留清晰。</div>
+      <div class="tip">· <b>配一句标注</b>：这张单实际勾了哪几项、日期、门诊号、各执行人是谁。有「图片 + 正确值」成对样本才量得准。</div>
+      <div class="notice" style="margin-top:10px">我拿到后会跑一次 OCR 对照，读出文字块的归一化坐标，把 <code>CONFIG.RECT</code> 里日期/门诊号的框填准，再重新打包给你。也可以在本页「导出备份」后把 JSON 一并发我。</div>
+    </div>
+    <div class="card" style="border:1.5px solid #9FD8C7">
+      <div class="card-title">✓ 已完成的标定（8 张 · 单张 A5）</div>
+      <div class="tip">· 已收到 8 张填好的手写实物照：<b>图 10–13 李卫林医生</b>、<b>图 14–17 彭恋云护士</b>，两人名单已写入默认固定人员。</div>
+      <div class="tip">· 两人风格差异明显：李医生一笔连写草书签名、长斜线常划出框外；彭护士笔画分开、框内涂黑/短勾收敛。随包 <code>眼科执行人笔迹对照卡.png</code> 可打印贴工位，帮录入员一眼选对人。</div>
+      <div class="tip">· 实测纸面在画面中<b>左右漂移约 8.6 个百分点</b>、下边界约 8.0 个百分点，且纸面高宽比 1.29~1.40 均低于 A5 理论 1.419（透视压缩）。<b>所以没有把 <code>CONFIG.RECT</code> 硬填死</b>——按整张照片归一化会漂，硬填反而降准确率。</div>
+      <div class="tip">· 8 张里出现至少 5 种勾选形态（细勾、长斜线出框、框内涂黑、框内短横、勾扫到相邻框），再次坐实<b>勾选必须人工点选</b>；点选时请点上方原图放大对照。</div>
+      <div class="notice notice-blue">已按你说的做：<b>拍摄即自动检测纸面四角并透视校正成标准 A5</b>，16 张实物照实测 16/16 成功。<code>CONFIG.RECT</code> 的纸面归一化软带已填好；校正失败自动退回原图并提示重拍，不靠硬规则。</div>
+    </div>
+    <div class="card" style="border:1.5px solid #F2C98A">
+      <div class="card-title">⚠ 新增：混合签名单（图 28–31）</div>
+      <div class="tip">· <b>同一张单里同时出现李卫林与彭恋云</b>：视力行 = 彭恋云，裂隙灯行 = 李卫林；图 29/31 散瞳行 = 李卫林、治疗区 = 彭恋云。</div>
+      <div class="tip">· 这证伪了「检查 3 项总是同一人一签到底」——那只是前 8 张样本的巧合。<b>一键套用已加护栏</b>，并新增逐行笔迹对照与按项目历史常用推荐。</div>
+      <div class="tip">· 图 29/31 首次出现「<b>结膜拆线</b>」勾选，九项治疗确实都可能用到，统计里 0 次的行不能删。</div>
+    </div>
+    <div class="card" style="border:1.5px solid #9FD8C7">
+      <div class="card-title">✓ 8 张「正确值」已核准（图 20–27）</div>
+      <div class="tip">· 前 4 张 <b>李卫林医生</b>、后 4 张 <b>彭恋云护士</b>；单据右下手写编号 ①~⑧ 已用作基准序号。</div>
+      <div class="tip">· 上一轮 4 处 ⚠ 全部坐实：图①「麦粒肿切开」确为勾选、图②日期 11月5日、图③年份 <b>2025</b>、图⑧年份 <b>2023</b>（跨年，绝不补「当年」）。</div>
+      <div class="tip">· 另更正 2 处我读错的：图⑤「拔倒睫」也是勾选、图⑥「睑板腺按摩」也是勾选；图⑥门诊号为 <b>172654</b>（首位 1 易漏）。</div>
+      <div class="tip">· 图⑧散瞳三框全空 = 未做，不默认每项都勾。详细逐单正确值见另附 <code>核对基准表.md</code>。</div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>① 上传填好的手写实物照</span><span class="muted" id="sampleUpTag">未选择</span></div>
+      <div class="frame" id="sampleFrame" style="height:220px;margin:0 0 12px">
+        <span>点击拍照或从相册选择</span>
+      </div>
+      <div class="btn-row" style="margin-top:0">
+        <button class="btn btn-g" data-act="sampleTake">拍照</button>
+        <button class="btn btn-g" data-act="sampleAlbum">从相册</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>② 标注这张单的正确值</span><span class="muted">成对标注最有用</span></div>
+      <label class="fl">单据日期</label>
+      <input type="date" id="sampleDate">
+      <label class="fl">门诊号</label>
+      <input type="text" id="sampleClinic" placeholder="如 202611250031">
+      <label class="fl" style="margin-top:16px">实际勾选的项目（点选）</label>
+      <div id="sampleChecks"></div>
+      <label class="fl" style="margin-top:14px">备注</label>
+      <input type="text" id="sampleNote" placeholder="如「这张用打勾，4 和 9 写得像」「复写纸第三联」">
+    </div>
+    <div class="card" id="cmpCard">
+      <div class="card-title"><span>③ 跑一次 OCR 对照（可选）</span><span class="muted" id="cmpTag">未运行</span></div>
+      <div class="muted">用当前识别设置跑这张样本，看日期 / 门诊号被读成了什么、文字块落在哪。</div>
+      <button class="btn btn-g btn-sm" style="margin-top:12px" data-act="runCompare" id="cmpBtn">运行识别并比对</button>
+      <div id="cmpResult"></div>
+    </div>
+    <div class="card">
+      <button class="btn btn-p" data-act="saveSample" id="saveSampleBtn">保存到本机</button>
+      <div class="btn-row" style="margin-top:10px">
+        <button class="btn btn-g btn-sm" data-act="go" data-v="settings">导出备份发我 ↗</button>
+      </div>
+      <div class="muted" style="margin-top:10px">样本存在本机，含原图、标注值、识别结果与文字块坐标。</div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>已采集样本</span><span class="muted" id="sampleListTag">共 0 份</span></div>
+      <div id="sampleList"></div>
+    </div>
+    <div class="foot"></div>
+  </section>
+
+  <!-- ================= 当日核对 ================= -->
+  <section class="view" id="v-verify">
+    <div class="card" style="border:1.5px solid #A9C6E4">
+      <div class="card-title">📋 当日纸单 ↔ 系统数据核对</div>
+      <div class="muted" style="margin-bottom:10px">门诊号 / 性别 / 年龄 由 OCR 预填并人工确认后，在这里逐张对照，防漏传、防重复上传。<b>姓名不采集。</b></div>
+      <div class="filters">
+        <input type="date" id="vfDate">
+        <select id="vfBasis">
+          <option value="created">按录入日期（上传当天）</option>
+          <option value="doc">按单据日期</option>
+        </select>
+      </div>
+      <label class="fl">今日纸单总数（手填，用于算差额）</label>
+      <input type="number" id="vfPaper" min="0" placeholder="例如 12">
+    </div>
+    <div class="card">
+      <div class="kpis">
+        <div class="kpi"><div class="n" id="vfPaperN">—</div><div class="l">纸单张数</div></div>
+        <div class="kpi"><div class="n" id="vfSysN">0</div><div class="l">系统张数</div></div>
+        <div class="kpi"><div class="n" id="vfDiff">—</div><div class="l">差额</div></div>
+      </div>
+      <div class="kpis" style="margin-top:12px">
+        <div class="kpi"><div class="n" id="vfDone">0</div><div class="l">已核对</div></div>
+        <div class="kpi"><div class="n" id="vfDup">0</div><div class="l">疑似重复</div></div>
+        <div class="kpi"><div class="n" id="vfFinal">0</div><div class="l">已最终确认</div></div>
+      </div>
+      <div class="btn-row" style="margin-top:14px"><button class="btn btn-g btn-sm" data-act="exportVerifyCsv">导出核对表 CSV（门诊号/性别/年龄）↗</button></div>
+      <div class="notice" style="margin-top:10px">核对表含门诊号 / 性别 / 年龄，属敏感信息，请按机构规定保管，勿随手转发。<b>不含姓名。</b></div>
+    </div>
+    <div id="vfList"></div>
+    <div class="foot"></div>
+  </section>
+
+  <!-- ================= 设置 ================= -->
+  <section class="view" id="v-settings">
+    <div class="card">
+      <div class="card-title">识别方式</div>
+      <div class="muted" style="line-height:1.6;margin-bottom:12px">
+        <b>默认联网 OCR 自动抓取</b>：识别后自动带出 门诊号 / 性别 / 年龄 / 单据日期，三项均强制人工确认；
+        <b>姓名不采集</b>。只有点「识别」那一下联网，本次会话数据不落盘。
+        <b>勾选项目一律人工点选，与 OCR 模式无关。</b>
+        <br><span style="color:#B4691A">首次使用：先在下方填「中转接口 URL」，否则识别会提示未配置。</span>
+      </div>
+      <label class="fl">OCR 模式</label>
+      <select id="cfgMode">
+        <option value="relay">联网 OCR · 自定义中转接口（推荐 · 自动抓取）</option>
+        <option value="direct">腾讯云直连（实验 · 可能被浏览器跨域拦截）</option>
+        <option value="mock">演示模式（模拟识别，零配置、不联网）</option>
+        <option value="manual">本机录入（仅无网兜底 · 字段全手填）</option>
+        <option value="direct">腾讯云直连（实验 · 可能被浏览器跨域拦截）</option>
+      </select>
+      <div id="cfgRelay" class="hidden">
+        <label class="fl">中转接口 URL</label>
+        <input type="url" id="cfgUrl" placeholder="https://your-worker.workers.dev/ocr" autocapitalize="off" autocorrect="off" spellcheck="false">
+        <div class="muted" style="margin-top:7px;line-height:1.55">
+          <b>必填</b>：填了才能联网自动识别。部署方法见随包 README 与 ocr-relay-worker.js（已配 CORS，支持 <code>file://</code> 直开调用）；
+          接口只返回文字块 JSON，字段抽取与可信度把控在本机完成。
+        </div>
+        <label class="fl">可选 · 接口令牌</label>
+        <input type="password" id="cfgToken" placeholder="留空则不发 Authorization" autocapitalize="off">
+      </div>
+      <div id="cfgDirect" class="hidden">
+        <label class="fl">SecretId</label>
+        <input type="text" id="cfgSid" autocapitalize="off" autocorrect="off" spellcheck="false">
+        <label class="fl">SecretKey</label>
+        <input type="password" id="cfgSkey" autocapitalize="off">
+        <label class="fl">Region</label>
+        <input type="text" id="cfgRegion" value="ap-guangzhou" autocapitalize="off">
+        <div class="notice" style="margin-top:12px">
+          密钥只保存在本机浏览器，但浏览器跨域预检通常会拦截腾讯云 API 的直连请求。若识别报「网络错误」，请改用中转接口。
+        </div>
+      </div>
+      <label class="fl">识别接口（中转模式下由服务端选择）</label>
+      <select id="cfgApi">
+        <option value="handwriting">通用手写体识别 GeneralHandwritingOCR</option>
+        <option value="accurate">通用印刷体高精度 GeneralAccurateOCR</option>
+        <option value="structural">智能结构化 SmartStructuralOCRV2</option>
+      </select>
+    </div>
+
+    <div class="card">
+      <div class="card-title">固定人员名单</div>
+      <div class="muted" style="margin-bottom:8px">一行一个姓名。录入页以下拉选择为主，也可临时手输。</div>
+      <textarea id="cfgStaff" placeholder="张明&#10;李华&#10;王芳"></textarea>
+      <label class="fl">别名归一（误录名 = 标准名，一行一条）</label>
+      <textarea id="cfgAlias" placeholder="张朋 = 张明&#10;李桦 = 李华"></textarea>
+      <div class="muted" style="margin-top:7px">手写姓名最容易差一个字就被拆成两个人，在这里把误录名并回标准名。</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">可信度把控与隐私</div>
+      <label class="fl">人工确认阈值（低于此值逐条确认）</label>
+      <select id="cfgTh">
+        <option value="0.95">95%（最严）</option>
+        <option value="0.9" selected>90%（推荐）</option>
+        <option value="0.85">85%</option>
+        <option value="0.8">80%（较松）</option>
+      </select>
+      <label class="fl">未确认时拦截提交</label>
+      <select id="cfgRequire">
+        <option value="1" selected>是（推荐）</option>
+        <option value="0">否（仅高亮提示）</option>
+      </select>
+      <label class="fl">采集核对三项（门诊号 / 性别 / 年龄）</label>
+      <select id="cfgCapture">
+        <option value="1" selected>是（OCR 预填 + 强制人工确认）</option>
+        <option value="0">否（回到纯工作量统计，不记任何患者信息）</option>
+      </select>
+      <label class="fl">上传前对患者信息打码（隐私）</label>
+      <select id="cfgUploadMask">
+        <option value="1">仅姓名打码（推荐 · 姓名本就不采集，照片上也不外发）</option>
+        <option value="2">姓名 + 门诊号/性别/年龄 全打码（更严 · 三项改本机填写）</option>
+        <option value="0">不打码，原图上传（⚠ 照片含患者信息，需合规批准）</option>
+      </select>
+      <div class="muted" style="font-size:11.5px;line-height:1.5;margin-top:4px">v10 起姓名完全不采集，但照片上的姓名区域仍默认打码，识别服务读不到。打码在手机本机完成、不可逆；本机原图完整保留可回看。</div>
+      <label class="fl">拍照质控（实时预览 + 可拍提示）</label>
+      <select id="cfgQc">
+        <option value="1" selected>是（推荐 · 8fps 检测，快门仍由人按）</option>
+        <option value="0">否（只用系统相机 / 相册）</option>
+      </select>
+      <label class="fl">拍摄时自动取景（四角校正）</label>
+      <select id="cfgAutoFrame">
+        <option value="1" selected>是（推荐 · 抗画面漂移）</option>
+        <option value="0">否（用原图，字段全靠人工）</option>
+      </select>
+      <label class="fl">按项目显示「历史常用执行人」</label>
+      <select id="cfgExecHint">
+        <option value="1" selected>是（推荐 · 下拉置顶标注，仍由人确认）</option>
+        <option value="0">否（纯名单选择）</option>
+      </select>
+      <label class="fl">执行人旁显示「本行笔迹」缩略图</label>
+      <select id="cfgSignCrop">
+        <option value="1" selected>是（推荐 · 多人分做时逐行对照）</option>
+        <option value="0">否（省流量 / 省存储）</option>
+      </select>
+      <label class="fl">门诊号打码存储</label>
+      <select id="cfgMask">
+        <option value="0" selected>否（存完整门诊号 · 核对需要，推荐）</option>
+        <option value="1">是（只留前3后2）</option>
+      </select>
+      <div class="notice" style="margin-top:12px">
+        <b>合规提醒：</b>启用联网 OCR 后，<b>整张单据照片（含患者姓名/性别/年龄/门诊号）会发送到识别服务</b>。
+        建议把中转接口部署在机构内网或自有云；若机构禁止患者信息出内网，请关闭「采集患者四字段」并改用人工录入。
+        <b>姓名完全不采集</b>。门诊号 / 性别 / 年龄只用于「当日核对」页与核对表导出，
+        <b>不进入工作量统计与明细 CSV</b>；统计仍只按项目、执行人、次数聚合。
+      </div>
+    </div>
+
+    <div class="card" style="border:1.5px solid #9FD8C7">
+      <div class="card-title">本次会话（当场使用 · 不保存）</div>
+      <div class="muted" style="line-height:1.6;margin-bottom:10px">
+        <b>单据、原图、样本只留在当前页面内存里</b>：不写磁盘、刷新或关掉页面即全部清空，也不会读取以前的数据。
+        当场录完 → 当场看统计 → <b>当场导出 CSV</b> 就是最终产物；需要留档请在关闭前导出。
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-g btn-sm" data-act="exportCsv">导出明细 CSV</button>
+        <button class="btn btn-g btn-sm" data-act="clearSession">清空本次数据</button>
+      </div>
+      <div class="divider"></div>
+      <div class="muted" id="storageInfo">存储状态检测中…</div>
+      <div class="muted" id="imgStorageInfo" style="margin-top:6px;line-height:1.6"></div>
+      <div class="notice" style="margin-top:12px">
+        设置（名单 / 别名 / 阈值）同样只在本次会话有效，刷新后回到默认：李卫林、彭恋云、90% 阈值。
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">关于</div>
+      <div class="tip">· 形态：单文件 HTML 可直接传手机打开；或 https 托管后「添加到主屏幕」全屏运行</div>
+      <div class="tip">· <b>当场使用</b>：单据 / 原图 / 样本 / 设置只在本次页面内存，刷新或关闭即清空，不读历史</div>
+      <div class="tip">· 模型：一张单 → 最多 12 条明细，每条 = 项目 × 执行人 × 1 次</div>
+      <div class="tip">· 采集：门诊号 / 性别 / 年龄（当日核对）；<b>姓名不采集</b>；照片姓名区域上传前打码</div>
+      <div class="tip">· <b>默认联网 OCR</b>：点「识别」自动抓取门诊号 / 性别 / 年龄 / 日期；本机录入与演示模式仅作无网兜底</div>
+      <div class="tip">· 自动取景：拍摄即检测纸面四角并透视校正成标准 A5，校正失败自动退回原图</div>
+      <div class="tip">· 拍照质控：8fps 实时检测 + 连续 3 帧判稳，绿框+轻震动提示「可以拍了」；需 https / 添加到主屏幕才可用摄像头</div>
+      <div class="tip">· 多人分做：检查 3 项 + 治疗区可各签各的；笔迹缩略图按纸面 ROI 裁切，仅供人眼对照</div>
+      <div class="tip">· 12 个项目清单与坐标在 index.html 顶部 CONFIG 中</div>
+    </div>
+    <div class="foot"></div>
+  </section>
+</div>
+
+<div class="tabbar" id="tabbar">
+  <div class="on" data-act="go" data-v="home"><span class="ti">⌂</span>首页</div>
+  <div data-act="go" data-v="scan"><span class="ti">◉</span>拍照录入</div>
+  <div data-act="go" data-v="records"><span class="ti">☰</span>明细</div>
+  <div data-act="go" data-v="verify"><span class="ti">✓</span>核对</div>
+  <div data-act="go" data-v="stats"><span class="ti">▥</span>统计</div>
+  <div data-act="go" data-v="settings"><span class="ti">⚙</span>设置</div>
+</div>
+
+<div class="mask hidden" id="mask"></div>
+<div class="sheet hidden" id="sheet">
+  <div class="sheet-h"><span id="sheetTitle">修改单据</span><span style="font-size:20px;color:#8A94A6" data-act="closeSheet">✕</span></div>
+  <div class="sheet-b" id="sheetBody"></div>
+  <div class="sheet-f" id="sheetFoot"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<input type="file" id="fileCamera" accept="image/*" capture="environment" class="hidden">
+<input type="file" id="fileAlbum" accept="image/*" class="hidden">
+<input type="file" id="fileJson" accept="application/json,.json" class="hidden">
+
+<script>
+/* =========================================================================
+   眼科工作量统计 · iOS 离线版
+   模型：一张检查治疗单 = 单据头 + N 条工作量明细（每条 1 次操作）
+   数据：IndexedDB（本机） / 失败自动降级 localStorage
+   联网：仅 OCR 识别请求（只认日期与门诊号；勾选与执行人一律人工）
+   ========================================================================= */
+'use strict';
+
+const CONFIG = {
+  // ★ 12 个可计数项目：检查 3 项（各 1 个执行人）+ 治疗 9 项（整块共用 1 个执行人）
+  CHECK_ITEMS: [
+    { key:'vision',   label:'视力检查',     hint:'VOD / VOS 结果值不入库' },
+    { key:'slitlamp', label:'裂隙灯检查',   hint:'' },
+    { key:'fundus',   label:'散瞳眼底检查', hint:'需勾选眼别，不额外加次', eye:true }
+  ],
+  TREAT_ITEMS: [
+    { key:'irrigation', label:'结膜囊冲洗' },
+    { key:'friction',   label:'结膜摩擦挤压' },
+    { key:'gland',      label:'睑板腺按摩' },
+    { key:'hordeolum',  label:'麦粒肿切开' },
+    { key:'stone',      label:'结膜结石取出' },
+    { key:'foreign',    label:'眼表异物取出' },
+    { key:'trichiasis', label:'拔倒睫' },
+    { key:'lacrimal',   label:'泪道冲洗' },
+    { key:'suture',     label:'结膜拆线' }
+  ],
+  EYE_OPTIONS: ['右眼','左眼','双眼'],
+  // 单据头字段：4 个患者字段（当日核对用）+ 单据日期
+  // capture：把「抬头行」文字块拼起来后按标签捕获，OCR 把一行拆成多块也能拼回
+  // alwaysReview：患者字段一律人工确认——手写姓名/涂改性别，错一个字当天就对不上账
+  // ★ v10：不再采集 / 统计患者姓名。只保留 门诊号 / 性别 / 年龄（当日核对用）
+  //   照片里的姓名区域仍在上传前打码（见 MASK_RECT），既不采集也不外发
+  HEAD_FIELDS: [
+    { key:'sex', label:'性别', type:'text', required:false, patient:true,
+      alwaysReview:true, maxConf:0.70, labels:['性别'],
+      capture:'性别[:：\\s]*([男女])', patterns:['[男女]'] },
+    { key:'age', label:'年龄', type:'text', required:false, patient:true,
+      alwaysReview:true, maxConf:0.75, labels:['年龄'],
+      capture:'年龄[:：\\s]*(\\d{1,3})', patterns:['\\d{1,3}'] },
+    { key:'clinicNo', label:'门诊号', type:'text', required:false, patient:true,
+      alwaysReview:true, maxConf:0.82, labels:['门诊号','门诊编号'],
+      capture:'门诊号[:：\\s]*([0-9A-Za-z]{4,14})', patterns:['[0-9A-Za-z]{4,14}'] },
+    { key:'docDate', label:'单据日期', type:'date', required:true, preferRegex:true,
+      labels:['单据日期','检查日期','填表日期','日期'],
+      capture:'(\\d{4})\\s*年\\s*(\\d{1,2})\\s*月\\s*(\\d{1,2})',
+      patterns:['\\d{4}\\s*[-/年.]\\s*\\d{1,2}\\s*[-/月.]\\s*\\d{1,2}','\\d{4}\\s+\\d{1,2}\\s+\\d{1,2}','\\d{8}'] }
+  ],
+  DOC_NO_FIELD: 'clinicNo',
+  DATE_FIELD: 'docDate',
+  REVIEW_THRESHOLD: 0.9,
+  REQUIRE_REVIEW: true,
+  // ★ 自动取景把纸面校正成标准 A5 后，这些「纸面归一化」软带才成立
+  // 16 张实物照实测标定；不是硬框：先按带拼抬头行 → 标签 capture 抽值 → 全文正则兜底
+  HEADER_BAND: [0.08,0.205,0.96,0.32],
+  DATE_BAND:   [0.45,0.775,0.99,0.90],
+  RECT: {
+    sex:         [0.31,0.21,0.47,0.315],
+    age:         [0.46,0.21,0.62,0.315],
+    clinicNo:    [0.60,0.21,0.96,0.315],
+    docDate:     [0.46,0.78,0.99,0.895]
+  },
+  // ★ v9 上传前打码：纸面归一化「遮盖矩形」，比 OCR 软带上下各放宽 0.025 防手写溢出；
+  //   四块首尾精确相接（0.303 / 0.462 / 0.600），全档时整行无残留缝隙。
+  //   只对「校正成标准 A5 的图」成立，取景失败一律拒绝上传。
+  MASK_RECT: {
+    patientName: [0.095,0.185,0.303,0.340],
+    sex:         [0.303,0.185,0.462,0.340],
+    age:         [0.462,0.185,0.600,0.340],
+    clinicNo:    [0.600,0.185,0.985,0.340]
+  },
+  STRATEGY_BASE: { rect:0.97, anchor:0.88, regex:0.62, structural:0.93 },
+  ENGINE_DEFAULT: 0.85,
+  // 拍摄即自动取景：纸面四角检测 → 透视校正成 900×1273（A5 比例）→ OCR 只认校正图
+  FRAME: { outW:900, outH:1273, workMax:760, minArea:0.42, maxArea:0.965,
+           minRatio:1.15, maxRatio:1.75 },
+  // ★ v4：图 28–31 证明同一张单可由两人分做（视力 / 裂隙灯 / 散瞳 / 治疗区各签各的）
+  // 自动取景校正成标准 A5 后，按「纸面归一化」裁出 4 个执行人格，给录入员逐行对照笔迹。
+  // 这是给人看的辅助图，不是自动认字迹；取景失败（用原图）时不显示，避免误导。
+  SIGN_ROI: {
+    vision:   [0.655,0.300,0.995,0.410],
+    slitlamp: [0.655,0.395,0.995,0.505],
+    fundus:   [0.655,0.490,0.995,0.600],
+    treat:    [0.655,0.585,0.995,0.790]
+  },
+  // 某项目历史累计达到这个次数，才在下拉里标「常用」；1~2 次不算规律
+  HINT_MIN: 2,
+  // ★ v5 拍照质控：实时预览 + 可拍提示（不自动按快门）
+  // 阈值由 24 张真实单据 + 6 类退化帧在 760×760 工作分辨率下实测标定：
+  //   干净 sharp≈3.88 / gray≈167；糊 0.80、暗光 1.45 / 99；斜向阴影 3.62 / 145（应放行）
+  QC: {
+    fps:8,               // 检测频率；8fps=125ms，单帧实测约 10ms
+    win:3,               // 连续 3 帧稳定才给「可以拍了」（实测最优）
+    tol:0.025,           // 四角平均位移 < 2.5% 画幅
+    covTol:0.04,         // 纸面覆盖率变化
+    sharpMin:2.6, grayMin:120, slopeMax:3.5,
+    workSize:760         // 检测用正方形工作画布（与标定时一致）
+  }
+};
+
+const DEFAULTS = {
+  // v10.1：默认「联网 OCR 自动抓取」（中转接口）。用户要的是自动识别，不是全手填。
+  //   首次使用需在设置填中转接口 URL；本机录入 / 演示模式保留为无网兜底，不再是默认。
+  mode:'relay', url:'', token:'', sid:'', skey:'', region:'ap-guangzhou',
+  api:'handwriting', threshold:0.9, requireReview:1,
+  // 核对当天数据需要完整门诊号，故默认不打码；可在设置里改回
+  mask:0, capturePatient:1, autoFrame:1,
+  // v9：联网 OCR 上传前，默认把患者姓名区域打码（1=仅姓名 / 2=四字段 / 0=不打码）
+  uploadMask:1,
+  execHint:1, signCrop:1, qc:1, dataVersion:6,
+  // 来自 8 张手写实物照的标注：前 4 张李卫林医生、后 4 张彭恋云护士
+  staff:['李卫林','彭恋云'], aliases:{}
+};
+
+/* ---------------------------------------------------------------- 工具 */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const esc = v => String(v===undefined||v===null?'':v)
+  .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+  .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,9);
+const pad = n => (n<10?'0':'') + n;
+const fmtDate = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today = () => fmtDate(new Date());
+function daysAgo(n){ const d=new Date(); d.setDate(d.getDate()-n); return fmtDate(d); }
+function monthStart(){ const d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-01'; }
+function normDate(s){
+  const t=String(s||'').trim();
+  let m=t.match(/(\d{4})\s*[-/年.]\s*(\d{1,2})\s*[-/月.]\s*(\d{1,2})/);
+  if(m) return m[1]+'-'+pad(+m[2])+'-'+pad(+m[3]);
+  m=t.match(/(\d{4})(\d{2})(\d{2})/);
+  return m ? m[1]+'-'+m[2]+'-'+m[3] : '';
+}
+function maskNo(s){
+  const t=String(s||'').trim();
+  if(!t) return '';
+  if(t.length<=5) return t.slice(0,1)+'***';
+  return t.slice(0,3)+'*'.repeat(Math.min(8,Math.max(2,t.length-5)))+t.slice(-2);
+}
+function normName(v){
+  const t=String(v||'').trim();
+  return (S.settings.aliases||{})[t] || t;
+}
+function shortNum(n){ const v=Number(n||0); return Math.abs(v)>=10000?(v/10000).toFixed(1)+'万':String(v); }
+let toastTimer;
+function toast(msg){
+  const t=$('#toast'); t.textContent=msg; t.classList.add('on');
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('on'),2300);
+}
+function confirmBox(title,text,okText,danger,cancelText){
+  return new Promise(res=>{
+    $('#sheetTitle').textContent=title;
+    $('#sheetBody').innerHTML='<div style="padding:14px 0;font-size:14.5px;line-height:1.7;white-space:pre-line">'+esc(text)+'</div>';
+    $('#sheetFoot').innerHTML=
+      '<button class="btn btn-g" data-act="dlgNo">'+esc(cancelText||'取消')+'</button>'+
+      '<button class="btn '+(danger?'btn-r':'btn-p')+'" data-act="dlgYes">'+esc(okText||'确定')+'</button>';
+    $('#mask').classList.remove('hidden'); $('#sheet').classList.remove('hidden');
+    window.__dlg = v => {
+      $('#mask').classList.add('hidden'); $('#sheet').classList.add('hidden');
+      window.__dlg=null; res(v);
+    };
+  });
+}
+
+/* ---------------------------------------------------------------- 本地存储层 */
+// ★ v10：仅限「当场使用汇总统计」——单据 / 样本 / 原图只留在本页内存，
+//   不写 IndexedDB、不写 localStorage，刷新或关掉页面即全部清空。
+//   设置（名单 / 阈值 / 别名）同样只在本次会话内有效，回到默认也够用：
+//   默认名单就是李卫林、彭恋云，阈值 90%。
+const SESSION_ONLY = true;
+const MEM = { kv:Object.create(null) };
+// 启动时尝试清掉手机里旧版本残留的单据与原图（一次性的，失败静默，不阻塞启动）
+async function purgeLegacy(){
+  try{
+    if(!SESSION_ONLY) return;
+    try{ await idb('records','readwrite',s=>s.clear()); }catch(e){}
+    try{ await idb('samples','readwrite',s=>s.clear()); }catch(e){}
+    LS.del('records'); LS.del('samples');
+  }catch(e){}
+}
+const DB_NAME='eye-workload-ios', DB_VER=1;
+let _db=null, _useLS=false;
+const LS={ get(k){ try{return JSON.parse(localStorage.getItem('eyewl:'+k)||'null');}catch(e){return null;} },
+           set(k,v){ try{localStorage.setItem('eyewl:'+k,JSON.stringify(v));return true;}catch(e){return false;} },
+           del(k){ try{localStorage.removeItem('eyewl:'+k);}catch(e){} } };
+
+function openDB(){
+  return new Promise((res)=>{
+    if(_useLS) return res(null);
+    if(_db) return res(_db);
+    let req;
+    try{ req=indexedDB.open(DB_NAME,DB_VER); }catch(e){ _useLS=true; return res(null); }
+    req.onupgradeneeded = e=>{
+      const db=e.target.result;
+      if(!db.objectStoreNames.contains('records')){
+        const s=db.createObjectStore('records',{keyPath:'_id'});
+        s.createIndex('docDate','docDate'); s.createIndex('clinicNo','clinicNo'); s.createIndex('status','status');
+      }
+      if(!db.objectStoreNames.contains('samples')){
+        const s=db.createObjectStore('samples',{keyPath:'_id'});
+        s.createIndex('createdAt','createdAt');
+      }
+      if(!db.objectStoreNames.contains('kv')) db.createObjectStore('kv',{keyPath:'key'});
+    };
+    req.onsuccess = e=>{ _db=e.target.result; res(_db); };
+    req.onerror = ()=>{ _useLS=true; res(null); };
+    req.onblocked = ()=>{ _useLS=true; res(null); };
+  });
+}
+function idb(store,mode,fn){
+  return openDB().then(db=>new Promise((res,rej)=>{
+    if(!db) return rej(new Error('LS_FALLBACK'));
+    let tx, s;
+    try{ tx=db.transaction(store,mode); s=tx.objectStore(store); }catch(e){ return rej(e); }
+    const out=fn(s);
+    let result;
+    if(out && out.onsuccess!==undefined){
+      out.onsuccess=e=>{ result=e.target.result; };
+      out.onerror=e=>rej(e.target.error||new Error('IDB error'));
+    }
+    tx.oncomplete=()=>res(result);
+    tx.onerror=e=>rej(e.target.error||new Error('IDB tx error'));
+    tx.onabort=e=>rej(e.target.error||new Error('IDB tx abort'));
+  }));
+}
+async function storeAll(name){
+  if(SESSION_ONLY) return [];           // 不读任何历史
+  try{ return await idb(name,'readonly',s=>s.getAll()); }
+  catch(e){ return LS.get(name)||[]; }
+}
+async function storePut(name,obj){
+  if(SESSION_ONLY) return;              // 不写磁盘；S.records 是唯一权威
+  try{ await idb(name,'readwrite',s=>s.put(obj)); }
+  catch(e){ const a=LS.get(name)||[]; const i=a.findIndex(x=>x._id===obj._id);
+            if(i>-1)a[i]=obj; else a.unshift(obj); LS.set(name,a); }
+}
+async function storeDel(name,id){
+  if(SESSION_ONLY) return;
+  try{ await idb(name,'readwrite',s=>s.delete(id)); }
+  catch(e){ LS.set(name,(LS.get(name)||[]).filter(x=>x._id!==id)); }
+}
+async function storeClear(names){
+  for(const n of names){
+    try{ await idb(n,'readwrite',s=>s.clear()); }catch(e){ LS.del(n); }
+  }
+}
+async function kvGet(k){
+  if(SESSION_ONLY) return MEM.kv[k]===undefined?null:MEM.kv[k];
+  try{ const r=await idb('kv','readonly',s=>s.get(k)); return r?r.value:null; }
+  catch(e){ return LS.get('kv_'+k); }
+}
+async function kvSet(k,v){
+  if(SESSION_ONLY){ MEM.kv[k]=v; return; }
+  try{ await idb('kv','readwrite',s=>s.put({key:k,value:v})); }
+  catch(e){ LS.set('kv_'+k,v); }
+}
+async function loadAll(){
+  if(SESSION_ONLY) return {records:[],samples:[]};
+  const [records,samples]=await Promise.all([storeAll('records'),storeAll('samples')]);
+  return { records:records||[], samples:samples||[] };
+}
+async function saveSettings(s){ await kvSet('settings',s); }
+
+/* ---------------------------------------------------------------- 全局状态 */
+const S = {
+  settings: Object.assign({},DEFAULTS),
+  records: [], samples: [],
+  view:'home',
+  scan:{ step:'pick', image:'', docId:'', threshold:0.9,
+         head:{}, checked:{}, eye:'', execCheck:{}, execTreat:'', custom:{},
+         review:[], pending:0, submitting:false, ocrText:'' },
+  rec:{ start:'', end:'', kw:'', editId:'', limit:30 },
+  stats:{ range:'month', group:'executor', drill:'', final:'all', date:'', cross:null,
+          cmpA:'', cmpB:'' },
+  sample:{ image:'', date:'', clinic:'', checked:{}, note:'', compare:[], blocks:[] },
+  verify:{ list:[], flags:{}, paper:null, editId:'' }
+};
+async function initState(){
+  const s=await kvGet('settings');
+  if(s) S.settings=Object.assign({},DEFAULTS,s);
+  if(!Array.isArray(S.settings.staff)) S.settings.staff=DEFAULTS.staff.slice();
+  if(!S.settings.aliases||typeof S.settings.aliases!=='object') S.settings.aliases={};
+  // v3/v9 迁移：核对功能需要完整门诊号 + 患者四字段；v9 起默认上传前打码姓名
+  if(Number(S.settings.dataVersion||0)<6){
+    S.settings.mask=0; S.settings.capturePatient=1; S.settings.autoFrame=1;
+    S.settings.execHint=1; S.settings.signCrop=1;
+    // v5：拍照质控默认开启（只是入口，不改变原有「拍照录入 / 从相册」链路）
+    S.settings.qc=1;
+    // v9：老配置升级即默认开启「仅姓名打码」，不丢任何已录单据
+    if(S.settings.uploadMask===undefined) S.settings.uploadMask=1;
+    S.settings.dataVersion=6; await saveSettings(S.settings);
+  }
+  const d=await loadAll(); S.records=d.records; S.samples=d.samples;
+  S.scan.threshold=Number(S.settings.threshold)||0.9;
+  purgeLegacy();   // 清掉旧版本留在手机里的单据原图，v10 起不再保存任何历史
+}
+function requireReview(){ return Number(S.settings.requireReview)!==0 && CONFIG.REQUIRE_REVIEW; }
+function staffList(){ return S.settings.staff||[]; }
+
+/* ---------------------------------------------------------------- 图片处理 */
+function readImage(file){
+  return new Promise((res,rej)=>{
+    const fr=new FileReader();
+    fr.onload=()=>{
+      const img=new Image();
+      img.onload=async()=>{
+        const max=1400, r=Math.min(1,max/Math.max(img.width,img.height));
+        const w=Math.round(img.width*r), h=Math.round(img.height*r);
+        const c=document.createElement('canvas'); c.width=w; c.height=h;
+        c.getContext('2d').drawImage(img,0,0,w,h);
+        res({ dataUrl:await canvasToDataURL(c,'image/jpeg',0.78), w, h });
+      };
+      img.onerror=()=>rej(new Error('图片读取失败'));
+      img.src=fr.result;
+    };
+    fr.onerror=()=>rej(new Error('文件读取失败'));
+    fr.readAsDataURL(file);
+  });
+}
+function base64Of(dataUrl){ return String(dataUrl||'').split(',')[1]||''; }
+// v8：toDataURL 是同步编码，1400px 图要 50ms+ 阻塞主线程；toBlob 把编码挪到后台，
+// 再用 FileReader 异步转 dataUrl（对外接口不变，仍是 dataUrl，业务代码零改动）
+function canvasToDataURL(c,type,q){
+  return new Promise(res=>{
+    const fallback=()=>{ try{ res(c.toDataURL(type,q)); }catch(e){ res(''); } };
+    if(!c.toBlob){ fallback(); return; }
+    try{
+      c.toBlob(b=>{
+        if(!b){ fallback(); return; }
+        const fr=new FileReader();
+        fr.onload=()=>res(fr.result);
+        fr.onerror=fallback;
+        fr.readAsDataURL(b);
+      },type,q);
+    }catch(e){ fallback(); }
+  });
+}
+
+/* ---------------------------------------------------------------- 自动取景（拍摄即校正） */
+function _cv(w,h){ const c=document.createElement('canvas'); c.width=w; c.height=h; return c; }
+function orderQuad(p){
+  const s=p.map(q=>q[0]+q[1]), d=p.map(q=>q[1]-q[0]);
+  return [p[s.indexOf(Math.min.apply(null,s))], p[d.indexOf(Math.min.apply(null,d))],
+          p[s.indexOf(Math.max.apply(null,s))], p[d.indexOf(Math.max.apply(null,d))]];
+}
+function solve3(A,b){
+  const M=[A[0].concat([b[0]]),A[1].concat([b[1]]),A[2].concat([b[2]])];
+  for(let i=0;i<3;i++){
+    let k=i; for(let j=i+1;j<3;j++) if(Math.abs(M[j][i])>Math.abs(M[k][i])) k=j;
+    const t=M[i]; M[i]=M[k]; M[k]=t;
+    if(Math.abs(M[i][i])<1e-9) return null;
+    for(let j=0;j<3;j++) if(j!==i){
+      const f=M[j][i]/M[i][i];
+      for(let c=i;c<4;c++) M[j][c]-=f*M[i][c];
+    }
+  }
+  return [M[0][3]/M[0][0],M[1][3]/M[1][1],M[2][3]/M[2][2]];
+}
+function affineTri(src,tri,dst,ctx){
+  const A=[],bx=[],by=[];
+  tri.forEach((p,i)=>{ A.push([p[0],p[1],1]); bx.push(dst[i][0]); by.push(dst[i][1]); });
+  const cx=solve3(A,bx), cy=solve3(A,by);
+  if(!cx||!cy) return;
+  ctx.save();
+  ctx.beginPath(); ctx.moveTo(dst[0][0],dst[0][1]); ctx.lineTo(dst[1][0],dst[1][1]);
+  ctx.lineTo(dst[2][0],dst[2][1]); ctx.closePath(); ctx.clip();
+  ctx.setTransform(cx[0],cy[0],cx[1],cy[1],cx[2],cy[2]);
+  ctx.drawImage(src,0,0);
+  ctx.restore();
+}
+function warpQuad(src,quad,W,H){
+  const c=_cv(W,H), x=c.getContext('2d');
+  x.fillStyle='#fff'; x.fillRect(0,0,W,H);
+  const dst=[[0,0],[W-1,0],[W-1,H-1],[0,H-1]];
+  affineTri(src,[quad[0],quad[1],quad[2]],[dst[0],dst[1],dst[2]],x);
+  affineTri(src,[quad[0],quad[2],quad[3]],[dst[0],dst[2],dst[3]],x);
+  return c;
+}
+function detectPaper(img){
+  const F=CONFIG.FRAME, W=img.naturalWidth||img.width, H=img.naturalHeight||img.height;
+  const s=Math.min(1,F.workMax/Math.max(W,H)), w=Math.round(W*s), h=Math.round(H*s);
+  const c=_cv(w,h), cx=c.getContext('2d',{willReadFrequently:true});
+  cx.drawImage(img,0,0,w,h);
+  const d=cx.getImageData(0,0,w,h).data;
+  const f=new Uint8Array(w*h), mask=new Uint8Array(w*h);
+  for(let i=0,p=0;i<f.length;i++,p+=4) f[i]=Math.round(0.299*d[p]+0.587*d[p+1]+0.114*d[p+2]);
+  // 直接对原灰度做 Otsu：16 张实物照（含大面积斜向阴影）在 760px 工作分辨率下 16/16 成功。
+  // 试过「低分辨率背景估计 → 背景减法」，但浏览器把画布缩到 32px 时退化成近似最近邻，
+  // 去阴影变成空操作、Otsu 阈值掉到 ~96 把桌面也算成纸，故弃用；最朴素的反而最稳。
+  const hist=new Uint32Array(256); for(let i=0;i<f.length;i++) hist[f[i]]++;
+  let sumAll=0; for(let t=0;t<256;t++) sumAll+=t*hist[t];
+  let wB=0,sumB=0,maxVar=0,thr=128;
+  for(let t=0;t<256;t++){
+    wB+=hist[t]; if(!wB) continue; const wF=f.length-wB; if(!wF) break;
+    sumB+=t*hist[t]; const mB=sumB/wB, mF=(sumAll-sumB)/wF;
+    const v=wB*wF*(mB-mF)*(mB-mF); if(v>maxVar){ maxVar=v; thr=t; }
+  }
+  for(let i=0;i<f.length;i++) mask[i]=f[i]>thr?1:0;
+  // 行列投影找纸面外接框
+  const col=new Float32Array(w), row=new Float32Array(h);
+  for(let y=0;y<h;y++) for(let x=0;x<w;x++) if(mask[y*w+x]){ col[x]++; row[y]++; }
+  const xs=[],ys=[];
+  for(let x=0;x<w;x++) if(col[x]>0.30*h) xs.push(x);
+  for(let y=0;y<h;y++) if(row[y]>0.30*w) ys.push(y);
+  if(xs.length<20||ys.length<20) return {ok:false,method:'fail',dbg:{thr,xs:xs.length,ys:ys.length}};
+  const x1=xs[0],x2=xs[xs.length-1],y1=ys[0],y2=ys[ys.length-1];
+  const cover=(x2-x1)*(y2-y1)/(w*h);
+  if(cover<F.minArea||cover>0.995) return {ok:false,method:'fail',dbg:{thr,cover,x1,x2,y1,y2}};
+  // 四角扫描：顶/底边各取左右端点，容忍轻微透视
+  let quad=null, method='bbox';
+  const topL=[],topR=[],botL=[],botR=[];
+  for(let y=y1;y<Math.min(y1+Math.round(h*0.10),y2);y++){
+    for(let x=x1;x<x1+Math.round(w*0.25);x++) if(mask[y*w+x]){ topL.push([x,y]); break; }
+    for(let x=x2;x>x2-Math.round(w*0.25);x--) if(mask[y*w+x]){ topR.push([x,y]); break; }
+  }
+  for(let y=y2;y>Math.max(y2-Math.round(h*0.10),y1);y--){
+    for(let x=x1;x<x1+Math.round(w*0.25);x++) if(mask[y*w+x]){ botL.push([x,y]); break; }
+    for(let x=x2;x>x2-Math.round(w*0.25);x--) if(mask[y*w+x]){ botR.push([x,y]); break; }
+  }
+  if(topL.length>3&&topR.length>3&&botL.length>3&&botR.length>3){
+    const avg=a=>[a.reduce((s,q)=>s+q[0],0)/a.length,a.reduce((s,q)=>s+q[1],0)/a.length];
+    const q=[avg(topL),avg(topR),avg(botR),avg(botL)];
+    const ww=(Math.hypot(q[1][0]-q[0][0],q[1][1]-q[0][1])+Math.hypot(q[2][0]-q[3][0],q[2][1]-q[3][1]))/2;
+    const hh=(Math.hypot(q[3][0]-q[0][0],q[3][1]-q[0][1])+Math.hypot(q[2][0]-q[1][0],q[2][1]-q[1][1]))/2;
+    const r=hh/Math.max(1,ww);
+    if(r>F.minRatio&&r<F.maxRatio&&q[0][0]<q[1][0]&&q[3][0]<q[2][0]){ quad=q; method='quad'; }
+  }
+  if(!quad) quad=[[x1,y1],[x2,y1],[x2,y2],[x1,y2]];
+  const k=1/s;
+  return {ok:true,method,quad:quad.map(q=>[q[0]*k,q[1]*k]),cover,dbg:{thr,cover,x1,x2,y1,y2}};
+}
+function autoFrame(dataUrl){
+  return new Promise(res=>{
+    const img=new Image();
+    img.onload=async()=>{
+      let r; try{ r=detectPaper(img); }catch(e){ r={ok:false,method:'fail'}; }
+      if(!r.ok){ res({dataUrl,method:'fail',raw:dataUrl,dbg:r.dbg}); return; }
+      const F=CONFIG.FRAME; let out=dataUrl, method=r.method;
+      try{ out=await canvasToDataURL(warpQuad(img,orderQuad(r.quad),F.outW,F.outH),'image/jpeg',0.82); }
+      catch(e){ method='fail'; }
+      res({dataUrl:out,method,raw:dataUrl,cover:r.cover,dbg:r.dbg});
+    };
+    img.onerror=()=>res({dataUrl,method:'fail',raw:dataUrl});
+    img.src=dataUrl;
+  });
+}
+
+/* ---------------------------------------------------------------- OCR 适配器 */
+function mockBlocks(){
+  // 模拟「已自动取景」后的标准 A5 文字块：患者四字段全部低可信、强制人工核对
+  const t=today().replace(/-/g,''), dt=today().split('-');
+  const dateCn=dt[0]+' 年 '+(+dt[1])+' 月 '+(+dt[2])+' 日';
+  const rows=[
+    ['昆明市官渡区金马街道社区卫生服务中心', 0.10,0.05,0.80,0.040, 0.99],
+    ['眼科门诊检查治疗单',                   0.28,0.11,0.45,0.042, 0.99],
+    ['性别：男  年龄：35  门诊号：'+t+'031', 0.10,0.245,0.84,0.040, 0.66],
+    ['项目',                                 0.10,0.325,0.12,0.035, 0.97],
+    ['执行人',                               0.80,0.325,0.13,0.035, 0.97],
+    ['检查项目  视力：VOD：      ，VOS：',  0.10,0.37,0.70,0.040, 0.93],
+    ['裂隙灯：',                             0.10,0.45,0.35,0.038, 0.93],
+    ['散瞳眼底检查：□右眼 □左眼 □双眼',     0.10,0.53,0.70,0.038, 0.90],
+    ['治疗项目  □结膜囊冲洗  □结膜摩擦挤压',0.10,0.61,0.78,0.038, 0.91],
+    ['□睑板腺按摩 □麦粒肿切开 □结膜结石取出',0.10,0.68,0.78,0.038, 0.91],
+    ['□拔倒睫 □泪道冲洗 □结膜拆线',         0.10,0.74,0.70,0.038, 0.91],
+    [dateCn, 0.55,0.815,0.40,0.040, 0.88]
+  ];
+  const blocks=rows.map(r=>({text:r[0],x:r[1],y:r[2],w:r[3],h:r[4],confidence:r[5]}));
+  return { ok:true, api:'MOCK', text:blocks.map(b=>b.text).join(' '), blocks, elapsed:120 };
+}
+async function relayOCR(dataUrl,cfg){
+  const url=String(cfg.url||'').trim();
+  if(!url) throw new Error('请先在「设置」填写中转接口 URL');
+  const headers={'Content-Type':'application/json'};
+  if(cfg.token) headers['Authorization']='Bearer '+cfg.token;
+  const resp=await fetch(url,{
+    method:'POST', headers,
+    body:JSON.stringify({ image:base64Of(dataUrl), mode:cfg.api||'handwriting' })
+  });
+  if(!resp.ok) throw new Error('识别接口返回 HTTP '+resp.status);
+  const j=await resp.json();
+  if(j.ok===false) throw new Error(j.msg||'识别接口返回失败');
+  if(!Array.isArray(j.blocks)) throw new Error('识别接口缺少 blocks 数组，请检查返回格式');
+  return j;
+}
+async function tencentDirect(dataUrl,cfg){
+  if(!cfg.sid||!cfg.skey) throw new Error('请先填写 SecretId 与 SecretKey');
+  const host='ocr.tencentcloudapi.com', service='ocr', region=cfg.region||'ap-guangzhou';
+  const action=cfg.api==='accurate'?'GeneralAccurateOCR':
+               cfg.api==='structural'?'SmartStructuralOCRV2':'GeneralHandwritingOCR';
+  const version='2018-11-19';
+  const payload=JSON.stringify({ ImageBase64:base64Of(dataUrl) });
+  const ts=Math.floor(Date.now()/1000), date=new Date(ts*1000).toISOString().slice(0,10);
+  const enc=new TextEncoder();
+  async function hmac(key,msg){
+    const k=await crypto.subtle.importKey('raw', typeof key==='string'?enc.encode(key):key,
+      {name:'HMAC',hash:'SHA-256'},false,['sign']);
+    return new Uint8Array(await crypto.subtle.sign('HMAC',k,enc.encode(msg)));
+  }
+  async function sha256hex(s){
+    const b=await crypto.subtle.digest('SHA-256',enc.encode(s));
+    return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('');
+  }
+  const canonicalHeaders='content-type:application/json; charset=utf-8\nhost:'+host+'\n';
+  const signedHeaders='content-type;host';
+  const canonicalRequest=['POST','/','',canonicalHeaders,signedHeaders,await sha256hex(payload)].join('\n');
+  const stringToSign=['TC3-HMAC-SHA256',ts,date+'/'+service+'/tc3_request',await sha256hex(canonicalRequest)].join('\n');
+  const kDate=await hmac('TC3'+cfg.skey,date);
+  const kRegion=await hmac(kDate,region);
+  const kService=await hmac(kRegion,service);
+  const kSigning=await hmac(kService,'tc3_request');
+  const sig=Array.from(await hmac(kSigning,stringToSign)).map(x=>x.toString(16).padStart(2,'0')).join('');
+  const auth='TC3-HMAC-SHA256 Credential='+cfg.sid+'/'+date+'/'+service+'/tc3_request, '+
+             'SignedHeaders='+signedHeaders+', Signature='+sig;
+  const resp=await fetch('https://'+host,{
+    method:'POST',
+    headers:{'Content-Type':'application/json; charset=utf-8','Host':host,
+             'X-TC-Action':action,'X-TC-Version':version,'X-TC-Timestamp':String(ts),
+             'X-TC-Region':region,'Authorization':auth},
+    body:payload
+  });
+  const txt=await resp.text();
+  let j; try{ j=JSON.parse(txt); }catch(e){ throw new Error('直连返回非 JSON（可能被跨域拦截）'); }
+  const r=(j.Response||j);
+  if(r.Error) throw new Error('腾讯云：'+r.Error.Message);
+  if(action==='SmartStructuralOCRV2'){
+    function kv(o,out){
+      out=out||{};
+      if(!o||typeof o!=='object') return out;
+      if(Array.isArray(o)){ o.forEach(v=>kv(v,out)); return out; }
+      const n=o.Name||o.Key||o.name||o.key, v=o.Value||o.ValueText||o.value||o.ValueSimple;
+      if(n&&typeof v==='string') out[String(n).trim()]=v.trim();
+      Object.keys(o).forEach(k=>{ if(typeof o[k]==='object') kv(o[k],out); });
+      return out;
+    }
+    const map=kv(r);
+    const blocks=Object.keys(map).map((name,i)=>({
+      text:name+'：'+map[name], confidence:0.93,
+      x:0.10, y:+(0.06+i*0.055).toFixed(4), w:0.80, h:0.035
+    }));
+    return { ok:true, api:action, text:Object.values(map).join(' '), blocks };
+  }
+  const dets=r.TextDetections||[];
+  const W=Math.max.apply(null,[1].concat(dets.map(d=>(d.Polygon||[]).reduce((m,p)=>Math.max(m,p.X||p.x||0),0))));
+  const H=Math.max.apply(null,[1].concat(dets.map(d=>(d.Polygon||[]).reduce((m,p)=>Math.max(m,p.Y||p.y||0),0))));
+  const blocks=dets.map(d=>{
+    const p=d.Polygon||[], xs=p.map(q=>q.X!==undefined?q.X:(q.x||0)), ys=p.map(q=>q.Y!==undefined?q.Y:(q.y||0));
+    const x=xs.length?Math.min.apply(null,xs):0, y=ys.length?Math.min.apply(null,ys):0;
+    return { text:String(d.DetectedText||'').trim(), confidence:Number(d.Confidence||0)/100,
+      x:+(x/W).toFixed(4), y:+(y/H).toFixed(4),
+      w:+(((xs.length?Math.max.apply(null,xs):0)-x)/W).toFixed(4),
+      h:+(((ys.length?Math.max.apply(null,ys):0)-y)/H).toFixed(4) };
+  }).filter(b=>b.text);
+  return { ok:true, api:action, text:blocks.map(b=>b.text).join(' '), blocks };
+}
+/* ---------------------------------------------------------------- v9 上传前隐私打码 */
+// 在校正图上把指定区域做「不可逆实色覆盖」，返回一份全新的 dataUrl 供上传。
+// 纯白实心块比马赛克更彻底：JPEG 压缩后区域内没有任何笔画，OCR 引擎读不出字。
+// 注意：不写任何文字/标记进遮罩块——那反而会给 OCR 提供可读文本。
+async function maskFieldsFromImage(dataUrl,keys){
+  const rects=keys.map(k=>(CONFIG.MASK_RECT||{})[k]);
+  if(rects.some(r=>!Array.isArray(r)||r.length!==4))
+    throw new Error('打码区域配置缺失');
+  return new Promise((res,rej)=>{
+    const img=new Image();
+    img.onerror=()=>rej(new Error('打码图读取失败'));
+    img.onload=async()=>{
+      try{
+        const c=_cv(img.width,img.height), x=c.getContext('2d');
+        x.drawImage(img,0,0);
+        rects.forEach(r=>{
+          const X=Math.round(r[0]*img.width), Y=Math.round(r[1]*img.height);
+          const W=Math.round((r[2]-r[0])*img.width), H=Math.round((r[3]-r[1])*img.height);
+          // 先外扩 2px 再填，消除抗锯齿边缘残留的笔画
+          x.fillStyle='#FFFFFF';
+          x.fillRect(X-2,Y-2,W+4,H+4);
+          x.fillRect(X,Y,W,H);
+          x.strokeStyle='#E3E9F0'; x.lineWidth=1;
+          x.strokeRect(X,Y,W,H);
+        });
+        const out=await canvasToDataURL(c,'image/jpeg',0.86);
+        if(!out) throw new Error('打码图编码失败');
+        res(out);
+      }catch(e){ rej(e); }
+    };
+    img.src=dataUrl;
+  });
+}
+// 所有联网上传都先过这里。返回 {image: 真正发出去的图, masked, level, keys}
+// fail-closed：任何一步失败都抛错，调用方 catch 后不会发出 fetch。
+async function prepareUploadImage(dataUrl,frameMethod){
+  const c=S.settings, lv=Number(c.uploadMask)||0;
+  if(c.mode==='mock'||lv===0) return {image:dataUrl,masked:false,level:0,keys:[]};
+  let base=dataUrl, method=frameMethod;
+  // 打码坐标只在「校正成标准 A5」的图上成立；没取景成功就现场补一次，仍失败则拒传
+  if(method!=='quad'&&method!=='bbox'){
+    const fr=await autoFrame(dataUrl);
+    if(fr.method==='fail')
+      throw new Error('隐私打码需要先定位纸面四角，本次自动取景失败；已阻止上传，请重拍或开启「自动取景」');
+    base=fr.dataUrl; method=fr.method;
+  }
+  const keys = lv===2 ? ['patientName','sex','age','clinicNo'] : ['patientName'];
+  let image;
+  try{ image=await maskFieldsFromImage(base,keys); }
+  catch(e){ throw new Error('隐私打码失败，已阻止上传：'+(e.message||e)); }
+  return {image,masked:true,level:lv,keys,baseMethod:method};
+}
+async function runOCR(dataUrl,frameMethod){
+  const c=S.settings;
+  // v10 本机录入：完全不联网、不调用任何 OCR，所有抬头字段留空由人填
+  if(c.mode==='manual'){
+    S.lastUpload={image:dataUrl,masked:false,level:0,keys:[]};
+    return {ok:true,api:'MANUAL',text:'',blocks:[],elapsed:0};
+  }
+  if(c.mode==='mock'){
+    S.lastUpload={image:dataUrl,masked:false,level:0,keys:[]};
+    return mockBlocks();
+  }
+  // ★ 唯一上传出口：relay / 直连 / 样本页比对都从这里拿到「已打码副本」
+  const prep=await prepareUploadImage(dataUrl,frameMethod);
+  S.lastUpload=prep;
+  if(c.mode==='direct') return tencentDirect(prep.image,c);
+  return relayOCR(prep.image,c);
+}
+
+/* ---------------------------------------------------------------- 字段抽取 + 可信度 */
+function matchPatterns(text,patterns){
+  for(const p of (patterns||[])){
+    try{ const m=String(text||'').match(new RegExp(p)); if(m) return m[0]; }catch(e){}
+  }
+  return '';
+}
+function blend(strategy,engine){
+  const base=CONFIG.STRATEGY_BASE[strategy]||0.7;
+  const e=engine>0?engine:CONFIG.ENGINE_DEFAULT;
+  return Math.min(0.99, 0.6*base + 0.4*e);
+}
+function avgConf(bs){
+  const v=(bs||[]).map(b=>Number(b.confidence)||0).filter(x=>x>0);
+  return v.length?v.reduce((a,b)=>a+b,0)/v.length:CONFIG.ENGINE_DEFAULT;
+}
+function inRect(blocks,r){
+  const [x1,y1,x2,y2]=r;
+  return blocks.filter(b=>{
+    const cx=(b.x||0)+(b.w||0)/2, cy=(b.y||0)+(b.h||0)/2;
+    return cx>=x1&&cx<=x2&&cy>=y1&&cy<=y2;
+  });
+}
+function anchorBlocks(blocks,labels){
+  for(const l of (labels||[])){
+    const hit=blocks.find(b=>b.text.indexOf(l)>-1);
+    if(hit) return hit;
+  }
+  return null;
+}
+function nearAnchor(blocks,a){
+  const tol=Math.max((a.h||0)*0.8,0.018);
+  const right=blocks.filter(b=>b!==a && (b.x||0)>((a.x||0)+(a.w||0)*0.3) &&
+    Math.abs((b.y||0)-(a.y||0))<tol).sort((p,q)=>(p.x||0)-(q.x||0));
+  if(right.length) return { text:right.map(b=>b.text).join(' '), picked:right };
+  const below=blocks.filter(b=>b!==a && (b.y||0)>((a.y||0)+tol) &&
+    Math.abs((b.x||0)-(a.x||0))<(a.w||0)*3+0.1).sort((p,q)=>(p.y||0)-(q.y||0));
+  return { text:below.length?below[0].text:'', picked:below.length?[below[0]]:[] };
+}
+function captureValue(text,f){
+  if(!f.capture) return '';
+  try{ const m=String(text||'').match(new RegExp(f.capture)); if(m) return m.slice(1).join(' ').trim(); }catch(e){}
+  return '';
+}
+function bandText(blocks,band){
+  if(!Array.isArray(band)||band.length!==4) return '';
+  return blocks.filter(b=>{
+    const cx=(b.x||0)+(b.w||0)/2, cy=(b.y||0)+(b.h||0)/2;
+    return cx>=band[0]&&cx<=band[2]&&cy>=band[1]&&cy<=band[3];
+  }).map(b=>b.text).join(' ');
+}
+function localDateOf(iso){
+  const d=new Date(iso); return isNaN(d)?'':fmtDate(d);
+}
+function extractHead(result){
+  const blocks=(result&&result.blocks)||[], full=(result&&result.text)||blocks.map(b=>b.text).join(' ');
+  const out={};
+  // 软带取块拼接：即使 OCR 把一行拆成多块，也能拼回完整抬头/日期行
+  const headText=bandText(blocks,CONFIG.HEADER_BAND)||full;
+  const dateText=bandText(blocks,CONFIG.DATE_BAND)||'';
+  CONFIG.HEAD_FIELDS.forEach(f=>{
+    if(f.patient && Number(S.settings.capturePatient)===0){
+      out[f.key]={value:'',raw:'',confidence:0,strategy:'off'}; return;
+    }
+    // v9：该区域上传前已打码，OCR 不可能读到真值；即使引擎误读相邻文字也一律丢弃，
+    //     字段改由本机人工填写（仍进当日核对、仍强制人工确认）
+    if((S.lastUpload&&S.lastUpload.keys||[]).indexOf(f.key)>=0){
+      out[f.key]={value:'',raw:'',confidence:0,strategy:'masked'}; return;
+    }
+    let raw='', value='', strategy='none', picked=[], conf=0;
+    // ① 版式软带 + 标签捕获（自动取景后最稳；不依赖单一硬坐标）
+    const scope = f.type==='date' ? (dateText+' '+full) : headText;
+    if(f.capture){
+      const v=captureValue(scope,f);
+      if(v){
+        raw=v; strategy='band';
+        picked=inRect(blocks,(CONFIG.RECT||{})[f.key]||[0,0,1,1]);
+        conf=blend('rect',avgConf(picked));
+      }
+    }
+    // ② 强格式日期：全文正则（年份跨年，绝不假定「当年」）
+    if(!raw && f.preferRegex && f.patterns && f.patterns.length){
+      const hitFull=matchPatterns(full,f.patterns);
+      if(hitFull){ raw=hitFull; strategy='regex'; conf=Math.max(0.92,blend('regex',CONFIG.ENGINE_DEFAULT)); }
+    }
+    // ③ 标签锚点兜底（OCR 未按版式归位时）
+    if(!raw && f.labels && f.labels.length){
+      const a=anchorBlocks(blocks,f.labels);
+      if(a){
+        const withLabel=[a].concat(nearAnchor(blocks,a).picked).map(b=>b.text).join(' ');
+        const v=captureValue(withLabel,f)||a.text.split(/[:：]/).slice(1).join(' ').trim();
+        if(v){ raw=v; picked=[a]; strategy='anchor'; conf=blend('anchor',avgConf([a])); }
+      }
+    }
+    // ④ 全文正则兜底（仅日期这类强格式字段）
+    if(!raw && f.preferRegex && f.patterns && f.patterns.length){
+      raw=matchPatterns(full,f.patterns);
+      if(raw){ strategy='regex'; conf=blend('regex',CONFIG.ENGINE_DEFAULT); }
+    }
+    const hit=matchPatterns(raw,f.patterns);
+    value=hit||raw;
+    if(f.type==='date'){
+      const dm=String(raw).match(/(\d{4})\D{0,3}(\d{1,2})\D{0,3}(\d{1,2})/);
+      if(dm) value=dm[1]+'-'+pad(+dm[2])+'-'+pad(+dm[3]); else value=normDate(value);
+    }
+    value=String(value||'').trim();
+    // 患者字段可信度封顶 + 强制人工确认，避免手写误识别被当成确定值
+    if(f.maxConf) conf=Math.min(conf,f.maxConf);
+    else if(value && strategy!=='regex') conf=Math.min(0.99,conf+0.03);
+    out[f.key]={ value, raw:raw||'', confidence:value?+conf.toFixed(3):0, strategy };
+  });
+  return out;
+}
+
+/* ---------------------------------------------------------------- 可信度把控派生 */
+/* review 项类型：
+   head      = OCR 字段（必填空 / 可信度偏低）
+   executor  = 执行人（未填 / 临时手输需复核）
+   勾选项目本身由人点选，视为确定，不进清单。                      */
+function derive(){
+  const th=Number(S.settings.threshold)||0.9, sc=S.scan, list=[];
+  const prev={}; (sc.review||[]).forEach(r=>{ prev[r.key]=r; });
+
+  function push(key,label,value,ocrRaw,confidence,reason,kind,anchor){
+    const old=prev[key];
+    list.push({ key,label,value,ocrRaw,confidence,
+      percent:Math.floor(Number(confidence||0)*100), reason, kind, anchor,
+      confirmed: old?!!old.confirmed:false, highlighted:false });
+  }
+
+  // ① 单据头 OCR 字段：核对三项一律人工确认（错一个字当天对不上账）；姓名已不采集
+  CONFIG.HEAD_FIELDS.forEach(f=>{
+    if(f.patient && Number(S.settings.capturePatient)===0) return;
+    const h=sc.head[f.key]||{value:'',raw:'',confidence:0};
+    const empty=!String(h.value||'').trim();
+    if(f.alwaysReview) push('head:'+f.key, f.label+'（核对用）', h.value, h.raw, h.confidence,
+                            f.patient?'患者字段需人工核对':'需人工核对', 'head', 'head-'+f.key);
+    else if(f.required&&empty) push('head:'+f.key, f.label, h.value, h.raw, h.confidence, '必填为空', 'head', 'head-'+f.key);
+    else if(h.confidence>0 && h.confidence<th) push('head:'+f.key, f.label, h.value, h.raw, h.confidence, '可信度偏低', 'head', 'head-'+f.key);
+  });
+
+  // ② 检查项目：勾了才需要执行人
+  CONFIG.CHECK_ITEMS.forEach(it=>{
+    if(!sc.checked[it.key]) return;
+    const raw=String(sc.execCheck[it.key]||'').trim();
+    if(!raw) push('exec:'+it.key, it.label+' · 执行人', '', '', 0, '执行人未填', 'executor', 'exec-'+it.key);
+    else if(sc.custom[it.key]) push('exec:'+it.key, it.label+' · 执行人', raw, '', 0, '临时录入需复核', 'executor', 'exec-'+it.key);
+  });
+  // 散瞳眼别：勾了必须选
+  if(sc.checked.fundus && !sc.eye){
+    push('eye:fundus','散瞳眼底检查 · 眼别','','',0,'未选眼别','eye','eye-row');
+  }
+
+  // ③ 治疗项目：勾了任意一项，整块共用 1 个执行人
+  const treatOn=CONFIG.TREAT_ITEMS.filter(it=>sc.checked[it.key]);
+  if(treatOn.length){
+    const raw=String(sc.execTreat||'').trim();
+    if(!raw) push('exec:treat','治疗区执行人（'+treatOn.length+' 项共用）','','',0,'执行人未填','executor','exec-treat');
+    else if(sc.custom.treat) push('exec:treat','治疗区执行人（'+treatOn.length+' 项共用）',raw,'',0,'临时录入需复核','executor','exec-treat');
+  }
+
+  return { review:list, pending:list.filter(r=>!r.confirmed).length };
+}
+function applyDerived(d){
+  S.scan.review=d.review; S.scan.pending=d.pending;
+  renderReview(); renderSubmitState();
+}
+function renderSubmitState(){
+  const p=S.scan.pending, btn=$('#submitBtn'), notice=$('#submitNotice');
+  btn.textContent=p>0&&requireReview()?('待确认 '+p+' 项'):'确认提交';
+  if(p>0){ notice.classList.remove('hidden'); notice.textContent='还有 '+p+' 项未确认，请在上方清单逐条确认或修改'; }
+  else notice.classList.add('hidden');
+}
+function itemCount(){
+  let n=0;
+  CONFIG.CHECK_ITEMS.forEach(it=>{ if(S.scan.checked[it.key]) n++; });
+  CONFIG.TREAT_ITEMS.forEach(it=>{ if(S.scan.checked[it.key]) n++; });
+  return n;
+}
+
+/* ---------------------------------------------------------------- 路由 */
+const TITLES={home:'眼科工作量统计',scan:'拍照录入',records:'单据明细',stats:'工作量统计',samples:'手写样本 / 标定',verify:'当日核对',settings:'设置'};
+function go(v){
+  if(qcState.running && v!=='scan') stopQC();
+  S.view=v;
+  $$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
+  $$('#tabbar div').forEach(x=>x.classList.toggle('on',x.dataset.v===v));
+  $('#tbTitle').textContent=TITLES[v]||'眼科工作量统计';
+  window.scrollTo(0,0);
+  if(v==='home') refreshHome();
+  if(v==='records') reloadRecords();
+  if(v==='stats') renderStats();
+  if(v==='samples') renderSamples();
+  if(v==='verify') renderVerify();
+  if(v==='settings') syncSettingsUI();
+  if(v==='scan') renderScan();
+}
+function refreshModeLabels(){
+  const c=S.settings;
+  const needCfg = c.mode==='relay' && !String(c.url||'').trim();
+  const label=c.mode==='manual'?'本机录入（不联网）':c.mode==='mock'?'演示模式（不联网）':
+              c.mode==='direct'?'腾讯云直连':
+              needCfg?'联网 OCR · 待配置接口':'联网 OCR · 自动抓取';
+  $('#heroMode').textContent=label;
+  $('#heroMode').classList.toggle('mock',c.mode==='mock'||c.mode==='manual');
+  $('#tbRight').textContent=(c.mode==='mock'||c.mode==='manual')?'不联网':needCfg?'待配置':'联网识别';
+  $('#scanModeHint').textContent=c.mode==='manual'
+    ? '本机录入：不联网、不调用 OCR，门诊号 / 性别 / 年龄手工填写（无网兜底）'
+    : c.mode==='mock' ? '演示模式：使用模拟识别结果，不联网'
+    : needCfg ? '联网 OCR 会自动抓取门诊号 / 性别 / 年龄 / 日期；请先到「设置」填中转接口 URL'
+    : '联网 OCR 自动抓取门诊号 / 性别 / 年龄 / 日期；三项均须人工确认';
+  $('#prevTag').textContent=c.mode==='manual'?'待人工填写':c.mode==='mock'?'模拟识别':'OCR 已识别';
+  $('#thText').textContent=Math.round((Number(c.threshold)||0.9)*100)+'%';
+}
+
+/* ---------------------------------------------------------------- 首页 */
+function allItems(){
+  const out=[];
+  S.records.filter(r=>r.status!=='void').forEach(r=>{
+    // v8：把单据级的 finalConfirmed 随扁平化一起带出，省掉下游每条明细一次 S.records.find（O(n²)）
+    const fc=!!r.finalConfirmed;
+    (r.items||[]).forEach(it=>out.push(Object.assign({},it,{
+      docId:r._id, docDate:r.docDate, clinicNo:r.clinicNo, ocrMode:r.ocrMode,
+      finalConfirmed:fc
+    })));
+  });
+  return out;
+}
+function refreshHome(){
+  refreshModeLabels();
+  const t=today(), rows=allItems().filter(x=>x.docDate===t);
+  const docs=new Set(rows.map(x=>x.docId)), staff=new Set(rows.map(x=>normName(x.executor)).filter(Boolean));
+  $('#kCount').textContent=rows.length;
+  $('#kDocs').textContent=docs.size;
+  $('#kStaff').textContent=staff.size;
+  $('#sampleCount').textContent=S.samples.length+' 份';
+}
+
+/* ---------------------------------------------------------------- 录入页渲染 */
+function renderScan(){
+  refreshModeLabels();
+  $('#scanPick').classList.toggle('hidden',S.scan.step!=='pick');
+  $('#scanConfirm').classList.toggle('hidden',S.scan.step!=='confirm');
+  if(S.scan.step==='pick') return;
+  $('#prevImg').src=S.scan.showRaw&&S.scan.rawImage?S.scan.rawImage:S.scan.image;
+  const fm=(S.scan.frame||{}).method||'off';
+  const FT={quad:'✓ 已自动取景 · 四角透视校正',bbox:'✓ 已自动取景 · 纸面外接框归一',
+            fail:'⚠ 取景失败 · 用原图，请重拍或核对字段',off:'自动取景已关闭'};
+  const fb=$('#frameBadge');
+  fb.textContent=FT[fm]||'自动取景'; fb.className='tag '+(fm==='fail'?'tag-warn':'tag-ok');
+  $('#frameViewBtn').textContent=S.scan.showRaw?'看校正图':'看原图';
+  const up=S.lastUpload||{masked:false,level:0,keys:[]};
+  $('#headNote').textContent=Number(S.settings.capturePatient)===0
+    ? '核对三项采集已关闭（纯工作量统计）。'
+    : up.level===2
+      ? '上传前已把姓名 + 门诊号/性别/年龄全部打码，识别服务读不到；三项由你在本机填写，仍用于当日核对、仍须逐条确认。'
+      : up.masked
+        ? '照片上的姓名区域已在上传前打码，识别服务读不到；姓名不采集。门诊号 / 性别 / 年龄仍由 OCR 预填，三项都用于当日核对、须逐条确认。'
+        : '门诊号 / 性别 / 年龄由联网 OCR 预填，仅用于当日核对，全部需人工确认。';
+  $('#viewUploadBtn').classList.toggle('hidden',!up.masked);
+  renderHead(); renderCheckList(); renderBulkExec(); renderTreatList(); renderTreatExec();
+  renderReview(); renderSubmitState(); updateCounts(); renderMixBar();
+}
+function headRowHTML(f){
+  const h=S.scan.head[f.key]||{value:'',raw:'',confidence:0};
+  const off=f.patient && Number(S.settings.capturePatient)===0;
+  const masked=(S.lastUpload&&S.lastUpload.keys||[]).indexOf(f.key)>=0;
+  const done=(S.scan.review.find(r=>r.key==='head:'+f.key)||{}).confirmed;
+  let tag='';
+  if(off) tag='<span class="tag tag-info fr-tag">已关闭采集</span>';
+  else if(done) tag='<span class="tag tag-ok fr-tag">✓ 已核对</span>';
+  else if(masked) tag='<span class="tag tag-teal fr-tag">🔒 本机录入 · 待核对</span>';
+  else if(f.alwaysReview) tag='<span class="tag tag-warn fr-tag">OCR 预填 · 待核对</span>';
+  else if(h.confidence>0&&h.confidence<S.scan.threshold) tag='<span class="tag tag-warn fr-tag">'+Math.floor(h.confidence*100)+'% 请核对</span>';
+  else if(h.confidence>0) tag='<span class="tag tag-info fr-tag">'+Math.floor(h.confidence*100)+'% 可信</span>';
+  const need=!done && !off && (f.alwaysReview || (h.confidence>0&&h.confidence<S.scan.threshold));
+  const ctrl = f.type==='date'
+    ? '<input type="date" value="'+esc(h.value)+'" data-act="headInput" data-k="'+esc(f.key)+'">'
+    : '<input type="text" value="'+esc(h.value)+'" placeholder="'+esc(f.label)+
+        (masked?'（该区域已打码不上传，请本机填写）':(f.patient?'（核对用，须人工确认）':''))+
+        '" data-act="headInput" data-k="'+esc(f.key)+'"'+(off?' disabled':'')+'>';
+  return '<div class="fr '+(need?'warn':'')+'" id="head-'+esc(f.key)+'">'+
+    '<div class="fr-head"><span class="fr-label">'+esc(f.label)+'</span>'+
+      (f.patient?'<span class="tag tag-teal" style="margin-left:0">核对</span>':'')+
+      (f.required?'<span class="fr-req">*</span>':'')+tag+'</div>'+ctrl+
+    (h.raw&&h.raw!==h.value?'<div class="fr-raw">OCR 原识别：'+esc(h.raw)+'</div>':'')+
+  '</div>';
+}
+function renderHead(){ $('#headFields').innerHTML=CONFIG.HEAD_FIELDS.map(headRowHTML).join(''); }
+
+/* ---------------------------------------------------------------- v4：多人分做辅助 */
+function buildSignatureCrops(dataUrl){
+  return new Promise(res=>{
+    const img=new Image();
+    img.onload=async()=>{
+      const roi=CONFIG.SIGN_ROI||{}, keys=Object.keys(roi);
+      const urls=await Promise.all(keys.map(k=>{
+        const r=roi[k];
+        const x=Math.round(r[0]*img.width), y=Math.round(r[1]*img.height);
+        const w=Math.max(1,Math.round((r[2]-r[0])*img.width));
+        const h=Math.max(1,Math.round((r[3]-r[1])*img.height));
+        const c=_cv(w,h);
+        c.getContext('2d').drawImage(img,x,y,w,h,0,0,w,h);
+        return canvasToDataURL(c,'image/jpeg',0.8);
+      }));
+      const out={}; keys.forEach((k,i)=>out[k]=urls[i]||'');
+      res(out);
+    };
+    img.onerror=()=>res({});
+    img.src=dataUrl;
+  });
+}
+function sigThumbHTML(slot){
+  const u=(S.scan.sigs||{})[slot];
+  if(!u||Number(S.settings.signCrop)===0) return '';
+  return '<div class="sig-thumb"><span>本行笔迹</span>'+
+    '<img src="'+u+'" alt="'+esc(slot)+' 行签名" data-act="zoomSig" data-k="'+esc(slot)+'"></div>';
+}
+function itemExecHint(key){
+  if(Number(S.settings.execHint)===0) return null;
+  const keys = key==='treat' ? CONFIG.TREAT_ITEMS.map(x=>x.key) : [key];
+  const m={};
+  S.records.filter(r=>r.status!=='void').forEach(r=>{
+    (r.items||[]).forEach(it=>{
+      if(keys.indexOf(it.itemKey)<0) return;
+      const n=normName(it.executor); if(n) m[n]=(m[n]||0)+1;
+    });
+  });
+  const arr=Object.entries(m).sort((a,b)=>b[1]-a[1]);
+  const total=arr.reduce((s,x)=>s+x[1],0);
+  if(!arr.length||arr[0][1]<CONFIG.HINT_MIN) return null;
+  return {name:arr[0][0],count:arr[0][1],total};
+}
+function scanExecParts(){
+  const parts=[], names=new Set();
+  CONFIG.CHECK_ITEMS.forEach(it=>{
+    if(!S.scan.checked[it.key]) return;
+    const n=normName(S.scan.execCheck[it.key]);
+    if(n){ parts.push(it.label.replace(/检查$/,'')+' '+n); names.add(n); }
+  });
+  const tOn=CONFIG.TREAT_ITEMS.filter(it=>S.scan.checked[it.key]);
+  if(tOn.length){
+    const n=normName(S.scan.execTreat);
+    if(n){ parts.push('治疗区 '+n+'（'+tOn.length+' 项）'); names.add(n); }
+  }
+  return {parts,names:Array.from(names)};
+}
+function renderMixBar(){
+  const box=$('#mixBar'); if(!box) return;
+  const x=scanExecParts();
+  if(x.names.length<2){ box.classList.add('hidden'); box.innerHTML=''; return; }
+  box.classList.remove('hidden');
+  box.innerHTML='<b>⚠ 本单为多人分做（'+x.names.length+' 位执行人）</b>'+
+    '<div class="mix-line">'+x.parts.map(esc).join(' · ')+'</div>'+
+    '<div class="mix-tip">请逐行对照「本行笔迹」确认归属；不要用「一键应用」把两人覆盖成一人。</div>';
+}
+
+function execPickerHTML(slot,cur,isCustom){
+  const list0=staffList();
+  const hint=itemExecHint(slot);
+  const list=hint ? [hint.name].concat(list0.filter(n=>n!==hint.name)) : list0;
+  const hintHTML=hint?'<div class="hint-line">本项目历史常用：<b>'+esc(hint.name)+'</b>（'+hint.count+'/'+hint.total+' 次）· 仅供参考，请对照笔迹确认</div>':'';
+  if(isCustom){
+    return hintHTML+'<div class="exec-pick">'+
+      '<input type="text" data-act="execCustom" data-k="'+esc(slot)+'" value="'+esc(cur||'')+'" placeholder="输入执行人姓名">'+
+      '<span class="exec-back" data-act="execBack" data-k="'+esc(slot)+'">↩ 用名单</span></div>'+sigThumbHTML(slot);
+  }
+  return hintHTML+'<div class="exec-pick"><select data-act="execSelect" data-k="'+esc(slot)+'">'+
+    '<option value="">选择执行人</option>'+
+    list.map(n=>'<option value="'+esc(n)+'"'+(n===cur?' selected':'')+'>'+esc(n)+(hint&&n===hint.name?' ★常用':'')+'</option>').join('')+
+    '<option value="__custom__">＋ 临时录入…</option></select></div>'+sigThumbHTML(slot);
+}
+function checkRowHTML(it){
+  const on=!!S.scan.checked[it.key];
+  const exec=String(S.scan.execCheck[it.key]||'');
+  const custom=!!S.scan.custom[it.key];
+  let extra='';
+  if(on){
+    if(it.eye){
+      extra+='<div class="eye-row" id="eye-row">'+CONFIG.EYE_OPTIONS.map(o=>
+        '<div class="eye '+(S.scan.eye===o?'on':'')+'" data-act="setEye" data-v="'+esc(o)+'">'+o+'</div>').join('')+'</div>';
+    }
+    extra+='<div class="chk-exec" id="exec-'+esc(it.key)+'"><span class="exec-label">执行人</span>'+
+      execPickerHTML(it.key,exec,custom)+'</div>';
+  }
+  return '<div class="chk '+(on?'on':'')+'" data-act="toggleCheck" data-k="'+esc(it.key)+'">'+
+    '<div class="box">'+(on?'✓':'')+'</div>'+
+    '<div class="chk-main"><div class="chk-name">'+esc(it.label)+'</div>'+
+      (it.hint?'<div class="chk-hint">'+esc(it.hint)+'</div>':'')+extra+'</div></div>';
+}
+function renderCheckList(){ $('#checkList').innerHTML=CONFIG.CHECK_ITEMS.map(checkRowHTML).join(''); }
+function renderBulkExec(){
+  const box=$('#bulkExec'); if(!box) return;
+  if(S.scan.bulkCustom){
+    box.innerHTML='<div class="exec-pick"><input type="text" data-act="bulkName" value="'+esc(S.scan.bulkName||'')+'" placeholder="输入执行人姓名">'+
+      '<span class="exec-back" data-act="bulkBack">↩ 用名单</span></div>';
+  }else{
+    box.innerHTML='<div class="exec-pick"><select data-act="bulkSelect">'+
+      '<option value="">选择执行人…</option>'+
+      staffList().map(n=>'<option value="'+esc(n)+'"'+(n===S.scan.bulkName?' selected':'')+'>'+esc(n)+'</option>').join('')+
+      '<option value="__custom__">＋ 临时录入…</option></select></div>';
+  }
+}
+async function applyExecutor(toTreat){
+  const n=String(S.scan.bulkName||'').trim();
+  if(!n){ toast('请先选一个执行人'); return; }
+  // ★ v4 护栏：本单已出现两位及以上执行人时，一键套用会把工作量算错人，必须二次确认
+  const x=scanExecParts();
+  if(x.names.length>=2){
+    const ok=await confirmBox('本单是多人分做',
+      '目前已填 '+x.names.length+' 位执行人（'+x.names.join('、')+'）。\n'+
+      '一键套用会把它们全部改成「'+n+'」，可能把工作量算到别人头上。\n'+
+      '建议逐行对照「本行笔迹」核对，不要覆盖。',
+      '仍要覆盖',true,'返回逐行核对');
+    if(!ok) return;
+  }
+  CONFIG.CHECK_ITEMS.forEach(it=>{ S.scan.execCheck[it.key]=n; delete S.scan.custom[it.key]; });
+  if(toTreat){ S.scan.execTreat=n; delete S.scan.custom.treat; }
+  applyDerived(derive());
+  renderCheckList(); renderTreatExec(); renderBulkExec(); updateCounts();
+  toast(toTreat?('全单执行人已设为 '+n):('3 项检查执行人已设为 '+n));
+}
+function applyExecHints(){
+  let n=0;
+  CONFIG.CHECK_ITEMS.forEach(it=>{
+    const h=itemExecHint(it.key);
+    if(h){ S.scan.execCheck[it.key]=h.name; delete S.scan.custom[it.key]; n++; }
+  });
+  if(CONFIG.TREAT_ITEMS.some(it=>S.scan.checked[it.key])){
+    const h=itemExecHint('treat');
+    if(h){ S.scan.execTreat=h.name; delete S.scan.custom.treat; n++; }
+  }
+  if(!n){ toast('历史单据不足 '+CONFIG.HINT_MIN+' 次，暂无常用执行人可参考'); return; }
+  applyDerived(derive()); renderCheckList(); renderTreatExec(); updateCounts();
+  toast('已按各项目历史常用预填 '+n+' 处，请对照笔迹逐行确认');
+}
+function treatRowHTML(it){
+  const on=!!S.scan.checked[it.key];
+  return '<div class="chk '+(on?'on':'')+'" data-act="toggleCheck" data-k="'+esc(it.key)+'">'+
+    '<div class="box">'+(on?'✓':'')+'</div>'+
+    '<div class="chk-main"><div class="chk-name">'+esc(it.label)+'</div></div></div>';
+}
+function renderTreatList(){
+  // 两列排布，节省竖向空间
+  $('#treatList').innerHTML='<div style="display:grid;grid-template-columns:1fr 1fr;gap:0 14px">'+
+    CONFIG.TREAT_ITEMS.map(treatRowHTML).join('')+'</div>';
+}
+function renderTreatExec(){
+  $('#treatExec').innerHTML=execPickerHTML('treat',S.scan.execTreat,!!S.scan.custom.treat);
+}
+function updateCounts(){
+  const c=CONFIG.CHECK_ITEMS.filter(it=>S.scan.checked[it.key]).length;
+  const t=CONFIG.TREAT_ITEMS.filter(it=>S.scan.checked[it.key]).length;
+  $('#checkCount').textContent=c+' 项';
+  $('#treatCount').textContent=t+' 项';
+  $('#totalCount').textContent=(c+t)+' 次操作';
+  renderMixBar();
+}
+function renderReview(){
+  const box=$('#reviewList'), list=S.scan.review;
+  $('#reviewCard').classList.toggle('hidden',list.length===0);
+  const tag=$('#pendingTag');
+  tag.textContent=S.scan.pending>0?S.scan.pending+' 项未确认':'已全部确认';
+  tag.className='tag '+(S.scan.pending>0?'tag-warn':'tag-ok');
+  box.innerHTML=list.map(r=>
+    '<div class="ri '+(r.confirmed?'done':'')+' '+(r.highlighted?'flash':'')+'" data-act="focusReview" data-k="'+esc(r.key)+'">'+
+      '<div class="between" style="margin-bottom:9px">'+
+        '<div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">'+
+          '<b style="font-size:14px;color:#1F3A5F">'+esc(r.label)+'</b>'+
+          '<span class="tag '+(r.confirmed?'tag-ok':'tag-warn')+'">'+esc(r.reason)+'</span>'+
+        '</div>'+
+        '<span class="tag '+(r.confirmed?'tag-ok':(r.kind==='head'?'tag-warn':'tag-red'))+'">'+
+          (r.confirmed?'✓ 已确认':(r.kind==='head'?r.percent+'% 可信':'需复核'))+'</span>'+
+      '</div>'+
+      (r.kind==='head'?
+        '<div class="ri-line"><span class="ri-k">OCR 原值</span><span class="ri-v">'+esc(r.ocrRaw||'（空）')+'</span></div>'+
+        (r.value!==r.ocrRaw?'<div class="ri-line"><span class="ri-k">当前值</span><span class="ri-v s">'+esc(r.value||'（空）')+'</span></div>':''):
+        '<div class="ri-line"><span class="ri-k">当前值</span><span class="ri-v s">'+esc(r.value||'（空，请到项目区补填）')+'</span></div>')+
+      '<div class="ri-btns">'+
+        (r.confirmed?'':'<div class="rb-ok" data-act="confirmReview" data-k="'+esc(r.key)+'">确认无误</div>')+
+        '<div class="rb-edit" data-act="focusReview" data-k="'+esc(r.key)+'">去修改 ›</div>'+
+      '</div>'+
+    '</div>').join('');
+}
+
+/* ---------------------------------------------------------------- 录入交互 */
+let fileTarget='';
+function pickImage(which,target){
+  fileTarget=target;
+  const el=$(which==='camera'?'#fileCamera':'#fileAlbum');
+  el.value=''; el.click();
+}
+// 统一的「一张图 → 校正 → OCR → 确认页」入口：系统相机 / 相册 / 质控拍照共用
+async function ingestScanImage(dataUrl){
+  const fr = Number(S.settings.autoFrame)!==0
+    ? await autoFrame(dataUrl)
+    : {dataUrl,method:'off',raw:dataUrl};
+  S.scan.image=fr.dataUrl; S.scan.rawImage=fr.raw||dataUrl;
+  S.scan.frame={method:fr.method,cover:fr.cover||0,dbg:fr.dbg||{}}; S.scan.showRaw=false;
+  S.scan.sigs = (Number(S.settings.signCrop)!==0 && (fr.method==='quad'||fr.method==='bbox'))
+    ? await buildSignatureCrops(fr.dataUrl) : {};
+  $('#pickFrame').innerHTML='<img src="'+fr.dataUrl+'" alt="预览"><div class="corner c1"></div><div class="corner c2"></div><div class="corner c3"></div><div class="corner c4"></div>';
+  await recognize();
+}
+
+/* ---------------------------------------------------------------- v5 拍照质控 */
+const qcState={running:false,paused:false,stream:null,timer:0,raf:0,
+               hist:[],lastQuad:null,ready:false,badge:'',vibed:false,frames:0,
+               lastDrawKey:''};   // v8：overlay 脏检查，四角/状态不变就不重绘
+
+// 画面质量：清晰度（相邻灰度差分均值）/ 平均灰度 / 顶边倾斜角 / 纸面长宽比
+// 与标定脚本同一套算法，work 画布固定 760×760，阈值可直接复用
+function qcQuality(c,quad){
+  const W=c.width,H=c.height;
+  const x=c.getContext('2d',{willReadFrequently:true}), d=x.getImageData(0,0,W,H).data;
+  let sh=0,sm=0,gm=0,gn=0;
+  for(let y=2;y<H-2;y+=4) for(let xx=2;xx<W-2;xx+=4){
+    const i=(y*W+xx)*4, g=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];
+    const ir=(y*W+xx+1)*4, gr=0.299*d[ir]+0.587*d[ir+1]+0.114*d[ir+2];
+    const jr=((y+1)*W+xx)*4, gd=0.299*d[jr]+0.587*d[jr+1]+0.114*d[jr+2];
+    sh+=Math.abs(g-gr)+Math.abs(g-gd); sm+=2; gm+=g; gn++;
+  }
+  let slope=0,ratio=0;
+  if(quad&&quad.length===4){
+    slope=Math.abs(Math.atan2(quad[1][1]-quad[0][1],quad[1][0]-quad[0][0])*180/Math.PI);
+    const ww=(Math.hypot(quad[1][0]-quad[0][0],quad[1][1]-quad[0][1])+Math.hypot(quad[2][0]-quad[3][0],quad[2][1]-quad[3][1]))/2;
+    const hh=(Math.hypot(quad[3][0]-quad[0][0],quad[3][1]-quad[0][1])+Math.hypot(quad[2][0]-quad[1][0],quad[2][1]-quad[1][1]))/2;
+    ratio=hh/Math.max(1,ww);
+  }
+  return {sharp:sh/Math.max(1,sm),gray:gm/Math.max(1,gn),slope,ratio};
+}
+// 单帧分类：按优先级给一条人能照做的提示（纯函数，便于回归测试）
+function qcClassify(dp,q){
+  const C=CONFIG.QC;
+  if(!dp.ok) return {level:'bad',reason:'frame',text:'四角没入镜 · 把整张纸放进框里'};
+  if(q.gray<C.grayMin) return {level:'bad',reason:'dark',text:'太暗了 · 换到亮处，别开闪光灯'};
+  if(q.sharp<C.sharpMin) return {level:'bad',reason:'blur',text:'太糊了 · 拿稳，等对焦'};
+  if(dp.method==='quad'&&q.slope>C.slopeMax) return {level:'warn',reason:'tilt',text:'纸歪了 · 转正一点'};
+  return {level:'ok',reason:'quality',text:'画面清晰，正在稳定…'};
+}
+function qcQuadDist(a,b){
+  if(!a||!b||a.length!==4||b.length!==4) return Infinity;
+  let s=0; for(let i=0;i<4;i++) s+=Math.hypot(a[i][0]-b[i][0],a[i][1]-b[i][1]);
+  return s/4;
+}
+// 连续 win 帧稳定判定：检测成功 + 质量达标 + 四角位移/覆盖率都小
+function qcPushStable(hist,dp,cls){
+  const C=CONFIG.QC, W=C.workSize;
+  if(cls.level==='bad'||cls.level==='warn') return {hist:[],ready:false};
+  const h=hist.concat([{quad:dp.quad,cover:dp.cover||0}]);
+  const tail=h.slice(-C.win);
+  if(tail.length<C.win) return {hist:h,ready:false};
+  let stable=true;
+  for(let k=1;k<tail.length;k++){
+    if(qcQuadDist(tail[k-1].quad,tail[k].quad)>C.tol*W ||
+       Math.abs(tail[k].cover-tail[k-1].cover)>C.covTol){ stable=false; break; }
+  }
+  return {hist:h,ready:stable};
+}
+// 对一张工作画布做完整评估（E2E 直接调它喂真实/退化图）
+function qcEvaluate(work){
+  const size=CONFIG.QC.workSize;
+  const c=work;
+  let dp; try{ dp=detectPaper(c); }catch(e){ dp={ok:false,method:'fail',quad:null,cover:0}; }
+  const q=qcQuality(c,dp.quad||null);
+  const cls=qcClassify(dp,q);
+  return {dp,q,cls};
+}
+function qcSetBadge(level,text,pulse){
+  const b=$('#qcBadge'); if(!b) return;
+  b.className='qc-badge '+level+(pulse?' pulse':'');
+  b.textContent=text;
+  const btn=$('#qcCaptureBtn'); if(btn) btn.classList.toggle('qc-ready',level==='ok');
+  $('#qcGuide').classList.toggle('qc-hidden',level==='ok');
+}
+function qcDrawOverlay(){
+  const ov=$('#qcOverlay'), vw=$('#qcView'); if(!ov||!vw||!ov.width) return;
+  const quad=qcState.lastQuad;
+  // v8：rAF 每帧都调，但只有四角或可拍状态变化才真正清屏重绘
+  const key=(qcState.running?'1':'0')+'|'+(qcState.ready?'1':'0')+'|'+ov.width+'x'+ov.height+'|'+
+    (quad?quad.map(p=>Math.round(p[0])+','+Math.round(p[1])).join(';'):'');
+  if(key===qcState.lastDrawKey) return;
+  qcState.lastDrawKey=key;
+  const x=ov.getContext('2d');
+  x.clearRect(0,0,ov.width,ov.height);
+  if(!quad||!qcState.running) return;
+  const sx=ov.width/CONFIG.QC.workSize, sy=ov.height/CONFIG.QC.workSize;
+  const pts=quad.map(p=>[p[0]*sx,p[1]*sy]);
+  const ready=qcState.ready;
+  x.strokeStyle=ready?'#5AD6A4':'#F2C46B'; x.lineWidth=Math.max(2,ov.width/300);
+  x.lineJoin='round'; x.shadowColor='rgba(0,0,0,.45)'; x.shadowBlur=6;
+  x.beginPath(); x.moveTo(pts[0][0],pts[0][1]);
+  for(let i=1;i<4;i++) x.lineTo(pts[i][0],pts[i][1]);
+  x.closePath(); x.stroke();
+  x.shadowBlur=0; x.fillStyle=x.strokeStyle;
+  pts.forEach(p=>{ x.beginPath(); x.arc(p[0],p[1],Math.max(3,ov.width/170),0,Math.PI*2); x.fill(); });
+  // 检测用画布是正方形、显示画布保持视频比例，四角框按各自轴缩放映射
+}
+function qcRenderLoop(){
+  if(!qcState.running||qcState.paused) return;
+  const v=$('#qcVideo'), view=$('#qcView');
+  if(v&&v.readyState>=2&&view.width){
+    const x=view.getContext('2d');
+    try{ x.drawImage(v,0,0,view.width,view.height); }catch(e){}
+  }
+  qcDrawOverlay();
+  qcState.raf=requestAnimationFrame(qcRenderLoop);
+}
+function qcDetectTick(){
+  if(!qcState.running||qcState.paused) return;
+  const view=$('#qcView'), work=$('#qcWork');
+  if(!view||!work||!view.width) return;
+  const wx=work.getContext('2d',{willReadFrequently:true});
+  wx.drawImage(view,0,0,work.width,work.height);
+  const ev=qcEvaluate(work);
+  qcState.frames++;
+  const st=qcPushStable(qcState.hist,ev.dp,ev.cls);
+  qcState.hist=st.hist;
+  const prevReady=qcState.ready;
+  qcState.ready=st.ready;
+  qcState.lastQuad=ev.dp.ok?ev.dp.quad:null;
+  if(ev.cls.level==='bad'||ev.cls.level==='warn'){
+    qcSetBadge(ev.cls.level,ev.cls.text);
+    $('#qcTip').textContent=ev.cls.reason==='frame'
+      ? '把 A5 单据放平，四角全部落在虚线框内；桌面与纸面要有明暗对比。'
+      : ev.cls.reason==='dark' ? '光线不足会让 OCR 读不出手写数字；换到亮处，别开闪光灯（会反光）。'
+      : ev.cls.reason==='blur' ? '手别抖，等画面对焦清晰再拍；糊的照片校正能过、字读不出来。'
+      : '纸面转正一点，让上下边与屏幕边大致平行。';
+  }else if(st.ready){
+    qcSetBadge('ok','✓ 可以拍了 · 按下方快门',!prevReady||!qcState.vibed);
+    $('#qcTip').textContent='连续 3 帧稳定且清晰、亮度足够。快门仍由你按，系统不会自动抓拍。';
+    if(!prevReady||!qcState.vibed){
+      try{ if(navigator.vibrate) navigator.vibrate(30); }catch(e){}
+      qcState.vibed=true;
+    }
+  }else{
+    const n=st.hist.length;
+    qcSetBadge('warn','正在稳定… '+n+'/'+CONFIG.QC.win);
+    $('#qcTip').textContent='拿稳别动，等绿框亮起再按快门；太暗 / 太糊 / 四角没入镜会实时提示。';
+    qcState.vibed=false;
+  }
+}
+function qcStartLoops(){
+  qcState.timer=setInterval(qcDetectTick,Math.round(1000/CONFIG.QC.fps));
+  qcState.raf=requestAnimationFrame(qcRenderLoop);
+}
+function qcPause(){
+  if(!qcState.running||qcState.paused) return;
+  qcState.paused=true; clearInterval(qcState.timer); cancelAnimationFrame(qcState.raf);
+  qcSetBadge('warn','已暂停 · 回到本页继续');
+}
+function qcResume(){
+  if(!qcState.running||!qcState.paused) return;
+  const alive=qcState.stream&&qcState.stream.getVideoTracks().some(t=>t.readyState==='live');
+  if(!alive){ qcSetBadge('bad','摄像头已断开 · 请关闭后重开'); $('#qcTip').textContent='iOS 退后台会断流，重开一次即可。'; return; }
+  qcState.paused=false; qcState.hist=[]; qcState.ready=false; qcState.vibed=false;
+  qcStartLoops();
+}
+function stopQC(){
+  if(!qcState.running) return;
+  qcState.running=false; qcState.paused=false;
+  clearInterval(qcState.timer); cancelAnimationFrame(qcState.raf);
+  if(qcState.stream){ try{ qcState.stream.getTracks().forEach(t=>t.stop()); }catch(e){} }
+  qcState.stream=null; qcState.hist=[]; qcState.lastQuad=null; qcState.ready=false; qcState.vibed=false;
+  qcState.lastDrawKey='';
+  const v=$('#qcVideo'); if(v){ try{ v.pause(); }catch(e){} v.srcObject=null; }
+  $('#qcPanel').classList.add('hidden');
+  const ov=$('#qcOverlay'); if(ov&&ov.width){ ov.getContext('2d').clearRect(0,0,ov.width,ov.height); }
+}
+async function openQC(){
+  if(qcState.running) return;
+  if(!window.isSecureContext||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    toast('当前环境不支持实时预览（需 https 或添加到主屏幕），已改用系统相机');
+    pickImage('camera','scan'); return;
+  }
+  let stream;
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({
+      audio:false, video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:960}}
+    });
+  }catch(err){
+    toast('无法开启摄像头（'+(err&&err.name||'权限被拒')+'），已改用系统相机');
+    pickImage('camera','scan'); return;
+  }
+  qcState.stream=stream; qcState.running=true; qcState.paused=false;
+  qcState.hist=[]; qcState.lastQuad=null; qcState.ready=false; qcState.vibed=false; qcState.frames=0;
+  qcState.lastDrawKey='';
+  $('#qcPanel').classList.remove('hidden');
+  qcSetBadge('warn','正在开启摄像头…');
+  $('#qcTip').textContent='把 A5 单据放平、四角完整入镜；绿框亮起时再按快门。系统不会替你自动拍。';
+  const vv=$('#qcVideo'); vv.srcObject=stream;
+  try{ await vv.play(); }catch(e){ /* iOS 需用户手势，已在点击链路内 */ }
+  // 显示画布保持视频比例；检测画布固定正方形（与阈值标定一致）
+  const vw=vv.videoWidth||1280, vh=vv.videoHeight||960;
+  const max=760, k=Math.min(1,max/Math.max(vw,vh));
+  const dw=Math.round(vw*k), dh=Math.round(vh*k);
+  ['qcView','qcOverlay'].forEach(id=>{ const c=$('#'+id); c.width=dw; c.height=dh; });
+  const w=$('#qcWork'); w.width=CONFIG.QC.workSize; w.height=CONFIG.QC.workSize;
+  qcStartLoops();
+}
+async function qcCapture(){
+  if(!qcState.running) return;
+  const view=$('#qcView');
+  if(!view||!view.width){ toast('画面还没准备好，稍等一下'); return; }
+  let dataUrl;
+  try{ dataUrl=await canvasToDataURL(view,'image/jpeg',0.92); }
+  catch(e){ toast('抓帧失败，请改用系统相机'); return; }
+  if(!dataUrl){ toast('抓帧失败，请改用系统相机'); return; }
+  stopQC();
+  try{ await ingestScanImage(dataUrl); }catch(err){ toast(err.message||'图片处理失败'); }
+}
+
+async function handleFile(e,target){
+  const file=e.target.files&&e.target.files[0];
+  if(!file) return;
+  const dest = target || (S.view==='samples' ? 'sample' : 'scan');
+  try{
+    const im=await readImage(file);
+    if(dest==='scan'){
+      await ingestScanImage(im.dataUrl);
+    }else{
+      S.sample.image=im.dataUrl; S.sample.compare=[]; S.sample.blocks=[];
+      $('#sampleFrame').innerHTML='<img src="'+im.dataUrl+'" alt="样本预览">';
+      $('#sampleUpTag').textContent='已选择';
+      $('#cmpTag').textContent='未运行'; $('#cmpResult').innerHTML='';
+      $('#saveSampleBtn').disabled=false;
+    }
+  }catch(err){ toast(err.message||'图片处理失败'); }
+}
+async function recognize(){
+  // v10.1：默认联网 OCR，没配中转地址就别白跑一遍打码/取景，直接把人带到设置页
+  if(S.settings.mode==='relay' && !String(S.settings.url||'').trim()){
+    toast('请先到「设置」填写中转接口 URL');
+    go('settings'); if($('#cfgUrl')) $('#cfgUrl').focus();
+    return;
+  }
+  toast('识别中…');
+  try{
+    const result=await runOCR(S.scan.image,(S.scan.frame||{}).method);
+    const th=Number(S.settings.threshold)||0.9;
+    const head=extractHead(result);
+    // 日期为空时给今天作为兜底值，但标为低可信以便人确认
+    if(!head.docDate.value){ head.docDate.value=today(); head.docDate.confidence=0.5; head.docDate.strategy='fallback'; }
+    S.scan.step='confirm'; S.scan.threshold=th; S.scan.docId=uid();
+    S.scan.head=head; S.scan.ocrText=result.text||'';
+    S.scan.checked={}; S.scan.eye=''; S.scan.execCheck={}; S.scan.execTreat=''; S.scan.custom={};
+    const d=derive();
+    S.scan.review=d.review; S.scan.pending=d.pending;
+    renderScan();
+    if(d.pending>0) toast(d.pending+' 项待确认，请点选项目并填执行人');
+  }catch(err){
+    toast(err.message||'识别失败');
+    confirmBox('识别失败',(err.message||'未知错误')+
+      '\n\n联网 OCR 请在「设置」填好中转接口 URL（https）；仅临时无网时可切「本机录入」全手填，或切「演示模式」看流程。','知道了',false);
+  }
+}
+function onHeadInput(key,value){
+  const f=CONFIG.HEAD_FIELDS.find(x=>x.key===key);
+  let v=value; if(f&&f.type==='date') v=normDate(v)||v;
+  const h=Object.assign({},S.scan.head[key]||{}, {value:v, confidence:0});
+  S.scan.head[key]=h;
+  // 不重绘整块：否则输入框每敲一个字符都会失焦。derive() 会直接读最新值刷新清单
+  applyDerived(derive());
+}
+function toggleCheck(key){
+  S.scan.checked[key]=!S.scan.checked[key];
+  if(!S.scan.checked[key]){
+    if(key==='fundus') S.scan.eye='';
+    delete S.scan.custom[key];
+  }
+  applyDerived(derive());
+  renderCheckList(); renderTreatList(); renderTreatExec(); updateCounts();
+}
+function setEye(v){
+  S.scan.eye=v; S.scan.review.forEach(r=>{ if(r.key==='eye:fundus') r.confirmed=false; });
+  applyDerived(derive()); renderCheckList();
+}
+function onExecSelect(slot,value){
+  if(value==='__custom__'){
+    S.scan.custom[slot]=true; setExecValue(slot,'');
+    // 必须重绘选择器，否则临时手输的输入框不会出现
+    if(slot==='treat') renderTreatExec(); else renderCheckList();
+  } else { delete S.scan.custom[slot]; setExecValue(slot,value); }
+}
+function setExecValue(slot,v){
+  if(slot==='treat') S.scan.execTreat=v; else S.scan.execCheck[slot]=v;
+  // 值一变，相关复核项重新回到未确认
+  const target=slot==='treat'?'exec:treat':'exec:'+slot;
+  S.scan.review.forEach(r=>{ if(r.key===target) r.confirmed=false; });
+  applyDerived(derive()); updateCounts();
+}
+function onExecCustom(slot,value){
+  setExecValue(slot,value);
+}
+function execBack(slot){
+  delete S.scan.custom[slot]; setExecValue(slot,'');
+  renderCheckList(); renderTreatExec();
+}
+function confirmReview(key){
+  S.scan.review.forEach(r=>{ if(r.key===key) r.confirmed=true; });
+  S.scan.pending=S.scan.review.filter(r=>!r.confirmed).length;
+  renderReview(); renderSubmitState(); renderHead();
+  if(S.scan.pending===0) toast('已全部确认，可以提交');
+}
+function focusReview(key){
+  const r=S.scan.review.find(x=>x.key===key); if(!r) return;
+  S.scan.review.forEach(x=>x.highlighted=(x.key===key));
+  renderReview();
+  const el=document.getElementById(r.anchor);
+  if(el) el.scrollIntoView({behavior:'smooth',block:'center'});
+  else window.scrollTo({top:document.getElementById('reviewCard').offsetTop-70,behavior:'smooth'});
+  setTimeout(()=>{
+    S.scan.review.forEach(x=>x.highlighted=false);
+    renderReview();
+  },1600);
+}
+async function submitRecord(){
+  if(S.scan.submitting) return;
+  if(requireReview()&&S.scan.pending>0){
+    toast('还有 '+S.scan.pending+' 项未确认');
+    const first=S.scan.review.find(r=>!r.confirmed);
+    if(first) focusReview(first.key);
+    return;
+  }
+  if(itemCount()===0){ toast('请至少勾选一个项目'); return; }
+  const head=S.scan.head;
+  const docDate=String((head.docDate||{}).value||'').trim();
+  if(!docDate){ toast('请填写单据日期'); return; }
+  let clinicNo=String((head.clinicNo||{}).value||'').trim();
+  if(Number(S.settings.mask)!==0) clinicNo=maskNo(clinicNo);
+  // v10：无姓名，只有 sex / age；门诊号在顶层 clinicNo
+  const patient = Number(S.settings.capturePatient)===0 ? {} : {
+    sex:String((head.sex||{}).value||'').trim(),
+    age:String((head.age||{}).value||'').trim()
+  };
+
+  const items=[];
+  CONFIG.CHECK_ITEMS.forEach(it=>{
+    if(!S.scan.checked[it.key]) return;
+    items.push({ itemKey:it.key, itemLabel:it.label, cat:'检查项目',
+      executor:normName(S.scan.execCheck[it.key]),
+      eye: it.eye?(S.scan.eye||''):'', count:1, confidence:(head.docDate||{}).confidence||0 });
+  });
+  CONFIG.TREAT_ITEMS.forEach(it=>{
+    if(!S.scan.checked[it.key]) return;
+    items.push({ itemKey:it.key, itemLabel:it.label, cat:'治疗项目',
+      executor:normName(S.scan.execTreat), eye:'', count:1, confidence:0 });
+  });
+  // 执行人不能为空（未开启拦截时也要兜底）
+  if(items.some(x=>!x.executor)){ toast('有项目缺执行人，请补填'); return; }
+  const mixNames=Array.from(new Set(items.map(x=>normName(x.executor)).filter(Boolean)));
+  if(mixNames.length>=2) toast('本单含 '+mixNames.length+' 位执行人（'+mixNames.join('、')+'），请确认逐行归属');
+
+  const reviewFields=S.scan.review.map(r=>r.key);
+  const reviewedFields=S.scan.review.filter(r=>r.confirmed).map(r=>r.key);
+  const confidences={}, raws={};
+  CONFIG.HEAD_FIELDS.forEach(f=>{
+    const h=head[f.key]||{}; confidences[f.key]=h.confidence||0; raws[f.key]=h.raw||'';
+  });
+  const rec={
+    _id:S.scan.docId, docDate, clinicNo, patient,
+    image:S.scan.image, rawImage:S.scan.rawImage||'', frame:S.scan.frame||{method:'off'},
+    items, itemCount:items.length, status:'normal', source:'ocr',
+    ocrMode:S.settings.mode,   // v10：不落库 OCR 全文（可能含姓名文本），只留抽好的字段与可信度
+    ocrMeta:{ reviewThreshold:S.scan.threshold, confidences, raws, reviewFields, reviewedFields,
+              uploadMask:(S.lastUpload&&S.lastUpload.level)||0,
+              uploadMaskedKeys:(S.lastUpload&&S.lastUpload.keys)||[] },
+    finalConfirmed:false, verified:false,
+    createdAt:new Date().toISOString(), updatedAt:new Date().toISOString(), editLog:[]
+  };
+  S.scan.submitting=true;
+  S.records.unshift(rec); await storePut('records',rec);
+  S.scan={step:'pick',image:'',docId:'',threshold:S.scan.threshold,head:{},checked:{},
+          eye:'',execCheck:{},execTreat:'',custom:{},review:[],pending:0,submitting:false,ocrText:'',bulkName:'',bulkCustom:false,showRaw:false,rawImage:'',frame:{method:'off'},sigs:{}};
+  $('#pickFrame').innerHTML='<span>拍好后在这里预览</span><div class="corner c1"></div><div class="corner c2"></div><div class="corner c3"></div><div class="corner c4"></div>';
+  renderScan();
+  const ok=await confirmBox('提交成功','本单记入 '+items.length+' 次操作。\n继续录入下一张，还是去看明细？','继续录入',false,'查看明细');
+  if(!ok) go('records');
+}
+
+/* ---------------------------------------------------------------- 明细 */
+function queryRecords(){
+  const {start,end,kw}=S.rec;
+  const k=String(kw||'').trim().toLowerCase();
+  return S.records.filter(r=>{
+    if(start&&String(r.docDate||'')<start) return false;
+    if(end&&String(r.docDate||'')>end) return false;
+    if(k){
+      const hay=[r.clinicNo,(r.items||[]).map(x=>x.executor+' '+x.itemLabel).join(' ')]
+        .map(x=>String(x||'').toLowerCase()).join(' ');
+      if(hay.indexOf(k)<0) return false;
+    }
+    return true;
+  }).sort((a,b)=>String(b.docDate||'').localeCompare(String(a.docDate||''))||
+                   String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
+}
+function reloadRecords(){
+  S.rec.start=$('#fStart').value||''; S.rec.end=$('#fEnd').value||''; S.rec.kw=$('#fKw').value||'';
+  S.rec.limit=30;   // 换筛选条件回到首屏，避免一次性建上万节点
+  renderRecords();
+}
+function renderRecords(){
+  const list=queryRecords();
+  const ops=list.filter(r=>r.status!=='void').reduce((s,r)=>s+(r.itemCount||0),0);
+  $('#recTotal').textContent='共 '+list.length+' 张单 · '+ops+' 次操作';
+  const lim=S.rec.limit||30, shown=list.slice(0,lim);
+  $('#recList').innerHTML=shown.length?shown.map(r=>{
+    const its=r.items||[];
+    const staff=Array.from(new Set(its.map(x=>normName(x.executor)).filter(Boolean)));
+    return '<div class="card rec" data-act="openEdit" data-id="'+esc(r._id)+'">'+
+      '<div class="between"><span class="rec-no">'+esc(r.docDate||'—')+
+        (r.clinicNo?' <span class="muted" style="font-weight:400">· '+esc(r.clinicNo)+'</span>':'')+'</span>'+
+      '<span class="tag '+(r.status==='void'?'tag-warn':'tag-ok')+'">'+(r.status==='void'?'已作废':'正常')+'</span></div>'+
+      '<div class="rec-meta">'+its.length+' 项操作 · 执行人 '+esc(staff.join('、')||'—')+'</div>'+
+      '<div class="rec-tags">'+its.map(x=>'<span class="mini '+(x.cat==='治疗项目'?'t':'')+'">'+
+        esc(x.itemLabel)+(x.eye?'（'+esc(x.eye)+'）':'')+' · '+esc(normName(x.executor))+'</span>').join('')+'</div>'+
+      '<div class="rec-foot">单据ID '+esc(String(r._id).slice(-6))+' · 点击可修改执行人 / 删项目 / 作废</div>'+
+    '</div>';
+  }).join(''):'<div class="empty">暂无单据\n去「拍照录入」扫一张检查治疗单吧</div>';
+  // v8：分页，避免 1000 张单据一次性建 12000 个 DOM 节点
+  if(list.length>shown.length){
+    $('#recList').insertAdjacentHTML('beforeend',
+      '<div class="more-line" data-act="moreRecords">显示更多（还有 '+(list.length-shown.length)+' 张）↓</div>');
+  }
+}
+function editExecHTML(idx,cur){
+  const list=staffList();
+  const inList=list.indexOf(cur)>-1;
+  return '<select data-act="editExec" data-i="'+idx+'">'+
+    '<option value="">（删除此项目）</option>'+
+    list.map(n=>'<option value="'+esc(n)+'"'+(n===cur?' selected':'')+'>'+esc(n)+'</option>').join('')+
+    (inList?'':'<option value="'+esc(cur)+'" selected>'+esc(cur)+'（临时）</option>')+
+    '</select>';
+}
+function openEdit(id){
+  const r=S.records.find(x=>x._id===id); if(!r) return;
+  S.rec.editId=id;
+  $('#sheetTitle').textContent='修改单据';
+  const p=r.patient||{};
+  let h='<label class="fl">单据日期</label><input type="date" id="edDate" value="'+esc(r.docDate||'')+'">'+
+        '<label class="fl">门诊号'+(Number(S.settings.mask)===0?'（完整）':'（打码）')+'</label><input type="text" id="edClinic" value="'+esc(r.clinicNo||'')+'">'+
+        '<label class="fl">患者姓名（核对用）</label><input type="text" id="edName" value="'+esc(p.name||'')+'">'+
+        '<div class="filters"><div><label class="fl">性别</label><input type="text" id="edSex" value="'+esc(p.sex||'')+'"></div>'+
+        '<div><label class="fl">年龄</label><input type="text" id="edAge" value="'+esc(p.age||'')+'"></div></div>'+
+        '<label class="fl" style="margin-top:16px">逐项执行人（选「删除此项目」可去掉误勾）</label>';
+  (r.items||[]).forEach((it,i)=>{
+    h+='<div style="padding:9px 0;border-bottom:1px solid var(--line)">'+
+       '<div style="font-size:13.5px;font-weight:500;margin-bottom:6px">'+esc(it.itemLabel)+
+       (it.eye?'（'+esc(it.eye)+'）':'')+' <span class="muted">· '+esc(it.cat)+'</span></div>'+
+       editExecHTML(i,normName(it.executor))+'</div>';
+  });
+  h+='<label class="fl" style="margin-top:14px"><input type="checkbox" id="edFinal" style="width:auto;margin-right:8px"'+(r.finalConfirmed?' checked':'')+'> 标记「最终确认」（统计可只取已确认单据）</label>';
+  if(r.image) h+='<div style="margin:14px 0"><img src="'+r.image+'" style="width:100%;border-radius:10px" alt="原单据"></div>';
+  h+='<div class="muted">录入：'+esc((r.createdAt||'').slice(0,19).replace('T',' '))+
+     ' · 修改留痕 '+(r.editLog||[]).length+' 条</div>';
+  $('#sheetBody').innerHTML=h;
+  $('#sheetFoot').innerHTML='<button class="btn btn-r" data-act="voidRecord">作废整单</button><button class="btn btn-p" data-act="saveEdit">保存修改</button>';
+  $('#mask').classList.remove('hidden'); $('#sheet').classList.remove('hidden');
+}
+async function saveEdit(){
+  const r=S.records.find(x=>x._id===S.rec.editId); if(!r) return;
+  const logs=[];
+  const d=$('#edDate'), c=$('#edClinic');
+  if(d && String(r.docDate||'')!==d.value){ logs.push({at:new Date().toISOString(),action:'修改',field:'docDate',from:r.docDate,to:d.value}); r.docDate=d.value; }
+  if(c && String(r.clinicNo||'')!==c.value){ logs.push({at:new Date().toISOString(),action:'修改',field:'clinicNo',from:r.clinicNo,to:c.value}); r.clinicNo=c.value; }
+  const p=r.patient||{};
+  [['edName','name'],['edSex','sex'],['edAge','age']].forEach(([id,k])=>{
+    const el=document.getElementById(id); if(!el) return;
+    if(String(p[k]||'')!==el.value){
+      logs.push({at:new Date().toISOString(),action:'修改患者字段',field:k,from:p[k]||'',to:el.value}); p[k]=el.value;
+    }
+  });
+  r.patient=p;
+  const fin=$('#edFinal');
+  if(fin && !!r.finalConfirmed!==fin.checked){
+    logs.push({at:new Date().toISOString(),action:'最终确认',field:'finalConfirmed',from:!!r.finalConfirmed,to:fin.checked});
+    r.finalConfirmed=fin.checked;
+  }
+  const newItems=[];
+  $$('#sheetBody [data-act="editExec"]').forEach(el=>{
+    const i=Number(el.dataset.i), old=r.items[i], v=el.value;
+    if(!v){ logs.push({at:new Date().toISOString(),action:'删除项目',field:old.itemLabel,from:old.executor,to:''}); return; }
+    if(normName(old.executor)!==v) logs.push({at:new Date().toISOString(),action:'改执行人',field:old.itemLabel,from:old.executor,to:v});
+    newItems.push(Object.assign({},old,{executor:v}));
+  });
+  r.items=newItems; r.itemCount=newItems.length;
+  r.updatedAt=new Date().toISOString();
+  r.editLog=(r.editLog||[]).concat(logs);
+  await storePut('records',r);
+  closeSheet(); toast('已保存 '+logs.length+' 处修改'); renderRecords();
+}
+async function voidRecord(){
+  const ok=await confirmBox('确认作废','作废后本单所有明细不再计入任何统计，操作会留痕。继续？','确认作废',true);
+  if(!ok) return;
+  const r=S.records.find(x=>x._id===S.rec.editId); if(!r) return;
+  r.status='void'; r.updatedAt=new Date().toISOString();
+  r.editLog=(r.editLog||[]).concat([{at:new Date().toISOString(),action:'作废整单',field:'status',from:'normal',to:'void'}]);
+  await storePut('records',r);
+  closeSheet(); toast('已作废'); renderRecords();
+}
+function closeSheet(){ $('#mask').classList.add('hidden'); $('#sheet').classList.add('hidden'); window.__dlg=null; }
+
+/* ---------------------------------------------------------------- 统计 */
+const RANGES=[{k:'today',t:'今日'},{k:'day',t:'指定日'},
+              {k:'month',t:'本月'},{k:'30d',t:'近30天'},{k:'90d',t:'近90天'},{k:'all',t:'全部'}];
+const GROUPS=[{k:'executor',t:'按执行人'},{k:'item',t:'按项目'},{k:'date',t:'按日期'},{k:'cat',t:'按类别'}];
+const FINALS=[{k:'all',t:'全部状态'},{k:'yes',t:'仅已最终确认'},{k:'no',t:'仅未确认'}];
+function statsRows(base){
+  const r=S.stats.range; let start='', end='', text='';
+  // 单日：按「单据日期」精确取一天，start 与 end 相同
+  if(r==='today'){ start=end=today(); text='今日 '+today(); }
+  else if(r==='day'){ const d=S.stats.date||today(); start=end=d; text='指定日 '+d; }
+  else if(r==='month'){ start=monthStart(); text='本月'; }
+  else if(r==='all'){ text='全部'; }
+  else { const n=r==='90d'?90:30; start=daysAgo(n-1); text='近 '+n+' 天'; }
+  const fin=S.stats.final||'all';
+  // base 可选：renderStats 已算好扁平数组时直接复用，避免一次渲染里重复 allItems
+  const out=(base||allItems()).filter(x=>{
+    const dt=String(x.docDate||'');
+    if(start&&dt<start) return false;
+    if(end&&dt>end) return false;
+    const fc=x.finalConfirmed;
+    if(fin==='yes'&&!fc) return false;
+    if(fin==='no'&&fc) return false;
+    return true;
+  });
+  out._text=text; return out;
+}
+function buildItemCrossTab(rows){
+  const defs=CONFIG.CHECK_ITEMS.map(x=>({key:x.key,label:x.label,cat:'检查项目',focus:x.key!=='fundus'}))
+    .concat(CONFIG.TREAT_ITEMS.map(x=>({key:x.key,label:x.label,cat:'治疗项目',focus:false})));
+  const execs=Array.from(new Set(rows.map(x=>normName(x.executor)).filter(Boolean))).sort();
+  const cells={}; defs.forEach(d=>{ cells[d.key]={}; execs.forEach(e=>cells[d.key][e]=0); });
+  rows.forEach(x=>{
+    const d=defs.find(z=>z.key===x.itemKey||z.label===x.itemLabel); if(!d) return;
+    const e=normName(x.executor); if(!e) return;
+    if(!(e in cells[d.key])){ execs.push(e); defs.forEach(z=>cells[z.key][e]=0); }
+    cells[d.key][e]++;
+  });
+  defs.forEach(d=>{ d.total=execs.reduce((s,e)=>s+(cells[d.key][e]||0),0); });
+  return {defs,execs,cells,grand:rows.length};
+}
+function renderCrossTab(rows){
+  const t=buildItemCrossTab(rows); S.stats.cross=t;
+  const box=$('#crossBox');
+  if(!rows.length){ box.innerHTML='<div class="empty">该范围内暂无数据</div>'; return; }
+  // 大类小计：把该类别下所有子项目按执行人列累加，回答「这个大类谁做了多少次」
+  const catSub=(cat)=>{
+    const ds=t.defs.filter(d=>d.cat===cat);
+    const total=ds.reduce((s,d)=>s+d.total,0);
+    return '<tr class="cat-sub"><td class="nm">'+esc(cat)+' · 小计</td>'+
+      t.execs.map(e=>'<td>'+(ds.reduce((s,d)=>s+(t.cells[d.key][e]||0),0)||'<span class="zero">–</span>')+'</td>').join('')+
+      '<td class="tt">'+(total||'<span class="zero">–</span>')+'</td></tr>';
+  };
+  let h='<table class="xtab"><thead><tr><th>项目</th>'+
+    t.execs.map(e=>'<th>'+esc(e)+'</th>').join('')+'<th>合计</th></tr></thead><tbody>';
+  let lastCat='';
+  t.defs.forEach((d,idx)=>{
+    if(d.cat!==lastCat){
+      if(lastCat) h+=catSub(lastCat);            // 上一个大类收尾
+      h+='<tr class="cat"><td colspan="'+(t.execs.length+2)+'">'+esc(d.cat)+'</td></tr>';
+      lastCat=d.cat;
+    }
+    h+='<tr class="'+(d.focus?'focus':'')+'"><td class="nm">'+esc(d.label)+(d.focus?' <span class="star">重点</span>':'')+'</td>'+
+      t.execs.map(e=>{
+        const n=t.cells[d.key][e]||0;
+        return '<td>'+(n?'<span class="cell" data-act="crossCell" data-k="'+esc(d.key)+'" data-e="'+esc(e)+'">'+n+'</span>':'<span class="zero">–</span>')+'</td>';
+      }).join('')+'<td class="tt">'+(d.total||'<span class="zero">–</span>')+'</td></tr>';
+    if(idx===t.defs.length-1) h+=catSub(lastCat); // 最后一个大类收尾
+  });
+  h+='<tr class="sum"><td>合计</td>'+t.execs.map(e=>'<td>'+(t.defs.reduce((s,d)=>s+(t.cells[d.key][e]||0),0)||'–')+'</td>').join('')+
+     '<td>'+t.grand+'</td></tr></tbody></table>';
+  box.innerHTML=h;
+  const hints=t.defs.filter(d=>d.total>0).map(d=>{
+    const best=t.execs.map(e=>[e,t.cells[d.key][e]||0]).sort((a,b)=>b[1]-a[1])[0];
+    return (d.focus?'★':'')+d.label+' → '+best[0]+'（'+best[1]+'/'+d.total+'）';
+  });
+  const show=hints.filter(x=>x.indexOf('★')===0).concat(hints.filter(x=>x.indexOf('★')!==0).slice(0,3));
+  $('#crossHint').innerHTML=show.length?'<b>按项目主要执行人：</b>'+show.map(esc).join(' · '):'';
+}
+function openCrossCell(key,exec){
+  const rows=statsRows().filter(x=>x.itemKey===key && normName(x.executor)===exec);
+  const def=CONFIG.CHECK_ITEMS.concat(CONFIG.TREAT_ITEMS).find(z=>z.key===key);
+  $('#sheetTitle').textContent=(def?def.label:key)+' · '+exec+'（'+rows.length+' 次）';
+  let h='<div class="muted" style="margin-bottom:10px">逐条改执行人后点「保存并重新汇总」，统计立即重算并写回单据（留痕）</div>';
+  rows.forEach(x=>{
+    const rec=S.records.find(z=>z._id===x.docId), p=rec&&rec.patient||{};
+    h+='<div class="xrow"><div style="font-size:13px;color:#1F3A5F">'+esc(x.docDate||'—')+
+      (p.name?' · '+esc(p.name):'')+(x.eye?' · '+esc(x.eye):'')+'</div>'+
+      '<select data-act="crossExec" data-id="'+esc(x.docId)+'" data-k="'+esc(key)+'">'+
+      staffList().map(n=>'<option value="'+esc(n)+'"'+(n===exec?' selected':'')+'>'+esc(n)+'</option>').join('')+
+      '</select></div>';
+  });
+  h+='<input type="hidden" id="crossKey" value="'+esc(key)+'">';
+  $('#sheetBody').innerHTML=h;
+  $('#sheetFoot').innerHTML='<button class="btn btn-g" data-act="closeSheet">关闭</button><button class="btn btn-p" data-act="saveCrossExec">保存并重新汇总</button>';
+  $('#mask').classList.remove('hidden'); $('#sheet').classList.remove('hidden');
+}
+async function saveCrossExec(){
+  const key=$('#crossKey').value; let changed=0;
+  for(const el of $$('#sheetBody [data-act="crossExec"]')){
+    const r=S.records.find(z=>z._id===el.dataset.id); if(!r) continue;
+    const target=(r.items||[]).find(x=>x.itemKey===key);
+    if(target && normName(target.executor)!==el.value){
+      r.editLog=(r.editLog||[]).concat([{at:new Date().toISOString(),action:'汇总页改执行人',field:target.itemLabel,from:target.executor,to:el.value}]);
+      target.executor=el.value; r.updatedAt=new Date().toISOString();
+      await storePut('records',r); changed++;
+    }
+  }
+  closeSheet(); renderStats(); toast('已改 '+changed+' 条并重新汇总');
+}
+function renderStats(){
+  $('#segRange').innerHTML=RANGES.map(x=>'<div class="'+(S.stats.range===x.k?'on':'')+'" data-act="setRange" data-k="'+x.k+'">'+x.t+'</div>').join('');
+  $('#statDateRow').classList.toggle('hidden',S.stats.range!=='day');
+  if(!$('#statDate').value) $('#statDate').value=S.stats.date||today();
+  $('#segGroup').innerHTML=GROUPS.map(x=>'<div class="'+(S.stats.group===x.k?'on':'')+'" data-act="setGroup" data-k="'+x.k+'">'+x.t+'</div>').join('');
+  $('#segFinal').innerHTML=FINALS.map(x=>'<div class="'+(S.stats.final===x.k?'on':'')+'" data-act="setFinal" data-k="'+x.k+'">'+x.t+'</div>').join('');
+  // v8：一次 render 只扁平化一次。statsRows 用全量做范围/状态过滤；
+  // 对比表必须用「未过滤」的全量，否则 B 日会被当前时间范围截断
+  const flat=allItems();
+  const rows=statsRows(flat);
+  const docs=new Set(rows.map(x=>x.docId));
+  const staff=new Set(rows.map(x=>normName(x.executor)).filter(Boolean));
+  $('#scopeText').textContent=(rows._text||'')+' · '+(S.stats.final==='all'?'全部状态':(S.stats.final==='yes'?'仅已确认':'仅未确认'));
+  $('#sOps').textContent=rows.length; $('#sDocs').textContent=docs.size; $('#sStaff').textContent=staff.size;
+  const perDoc={};
+  rows.forEach(x=>{ (perDoc[x.docId]=perDoc[x.docId]||new Set()).add(normName(x.executor)); });
+  const mixed=Object.values(perDoc).filter(s=>s.size>=2).length;
+  $('#sMixedLine').textContent=docs.size
+    ? ('其中 '+mixed+' 张为多人分做单据（同一张单按项目分属不同执行人）；'+docs.size+' 张单据平均每人 '+(rows.length/Math.max(1,staff.size)).toFixed(1)+' 次')
+    : '尚无单据';
+  renderCrossTab(rows);
+  renderDayCompare(flat);   // v8：复用同一份扁平数组（未过滤），不再各自 allItems()
+
+  const keyOf = x => S.stats.group==='executor'?normName(x.executor)||'未填':
+                     S.stats.group==='item'?x.itemLabel:
+                     S.stats.group==='date'?(x.docDate||'未填日期'):(x.cat||'未分类');
+  const gm={};
+  rows.forEach(x=>{ const k=keyOf(x); if(!gm[k]) gm[k]={name:k,count:0}; gm[k].count++; });
+  const groups=Object.values(gm).sort((a,b)=>b.count-a.count);
+  const top=groups.slice(0,8), max=Math.max.apply(null,[1].concat(top.map(g=>g.count)));
+  $('#barList').innerHTML=top.length?top.map(g=>
+    '<div class="bar" data-act="drill" data-k="'+esc(g.name)+'">'+
+      '<div class="bar-t"><span>'+esc(g.name)+'</span><span>'+g.count+' 次 · 点击下钻</span></div>'+
+      '<div class="track"><div class="fill '+(S.stats.group==='executor'?'teal':'')+'" style="width:'+Math.max(2,Math.round(g.count/max*100))+'%"></div></div></div>'
+  ).join(''):'<div class="empty">该范围内暂无数据</div>';
+
+  // 下钻：点某个分组，看里面按项目的构成
+  const dk=S.stats.drill;
+  const drillBox=$('#drillBox');
+  if(dk && gm[dk]){
+    const sub=rows.filter(x=>keyOf(x)===dk);
+    const sm={}; sub.forEach(x=>{ const k=x.itemLabel; sm[k]=(sm[k]||0)+1; });
+    drillBox.classList.remove('hidden');
+    drillBox.innerHTML='<div class="between" style="margin-bottom:6px"><b style="font-size:13.5px;color:#1F3A5F">'+esc(dk)+' 的构成（'+sub.length+' 次）</b>'+
+      '<span class="muted" data-act="drillClear">收起 ✕</span></div>'+
+      Object.entries(sm).sort((a,b)=>b[1]-a[1]).map(([k,v])=>
+        '<div class="drill-row"><span>'+esc(k)+'</span><span class="strong">'+v+' 次</span></div>').join('');
+  } else drillBox.classList.add('hidden');
+
+  const tm={}; rows.forEach(x=>{ const d=x.docDate||'未填日期'; tm[d]=(tm[d]||0)+1; });
+  const trend=Object.entries(tm).sort((a,b)=>a[0].localeCompare(b[0])).slice(-20);
+  const tmax=Math.max.apply(null,[1].concat(trend.map(t=>t[1])));
+  $('#trendCard').classList.toggle('hidden',S.stats.group!=='date'&&trend.length===0);
+  $('#trendBox').innerHTML=trend.map(([d,c])=>
+    '<div class="tcol"><div class="tbar" style="height:'+Math.max(3,Math.round(c/tmax*100))+'%"></div>'+
+    '<div class="tl">'+esc(String(d).slice(5))+'</div></div>').join('');
+}
+
+/* ---------------------------------------------------------------- 当日核对 */
+function verifyBasis(){ return $('#vfBasis')?$('#vfBasis').value:'created'; }
+function verifyDate(){ return ($('#vfDate')&&$('#vfDate').value)||today(); }
+function verifyRecords(){
+  const d=verifyDate(), basis=verifyBasis();
+  return S.records.filter(r=>{
+    if(r.status==='void') return false;
+    const v=basis==='doc'?String(r.docDate||''):localDateOf(r.createdAt);
+    return v===d;
+  }).sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
+}
+function dupFlags(list){
+  const byNo={}, byTriple={};
+  list.forEach(r=>{
+    const n=String(r.clinicNo||'').trim(); if(n) (byNo[n]=byNo[n]||[]).push(r._id);
+    const p=r.patient||{}, k=[p.sex,p.age,String(r.docDate||'')].join('|');
+    if(p.sex&&p.age) (byTriple[k]=byTriple[k]||[]).push(r._id);
+  });
+  const flags={};
+  Object.values(byNo).concat(Object.values(byTriple)).forEach(a=>{ if(a.length>1) a.forEach(id=>flags[id]=true); });
+  return flags;
+}
+function renderVerify(){
+  if(!$('#vfDate').value) $('#vfDate').value=today();
+  const list=verifyRecords(), flags=dupFlags(list);
+  const raw=$('#vfPaper').value, paper=(raw===''||raw===undefined)?null:Number(raw);
+  $('#vfPaperN').textContent=paper===null?'—':paper;
+  $('#vfSysN').textContent=list.length;
+  $('#vfDiff').textContent=paper===null?'—':(list.length-paper);
+  $('#vfDone').textContent=list.filter(r=>r.verified).length;
+  $('#vfDup').textContent=Object.keys(flags).length;
+  $('#vfFinal').textContent=list.filter(r=>r.finalConfirmed).length;
+  S.verify.list=list; S.verify.flags=flags; S.verify.paper=paper;
+  $('#vfList').innerHTML=list.length?list.map(r=>{
+    const p=r.patient||{}, dup=!!flags[r._id];
+    const missing=!String(r.clinicNo||'').trim();
+    return '<div class="card rec" style="'+(dup?'border-color:#F0B4AE;':'')+'">'+
+      '<div class="between"><span class="rec-no">门诊号 '+esc(r.clinicNo||'（未填）')+
+        ' <span class="muted" style="font-weight:400">'+esc(p.sex||'—')+' · '+esc(p.age||'—')+'岁</span></span>'+
+        '<span class="tag '+(r.verified?'tag-ok':'tag-warn')+'" style="cursor:pointer" data-act="vfToggle" data-id="'+esc(r._id)+'">'+(r.verified?'✓ 已核对':'待核对 · 点此核对')+'</span></div>'+
+      '<div class="rec-meta">'+esc(r.docDate||'—')+' · '+(r.itemCount||0)+' 项操作 · 录入 '+
+        esc(String(r.createdAt||'').slice(11,16))+(r.finalConfirmed?' · 已最终确认':'')+'</div>'+
+      (dup?'<div class="notice" style="margin-top:8px">⚠ 疑似重复上传（门诊号或「性别+年龄+日期」与其他单相同）</div>':'')+
+      (missing?'<div class="notice" style="margin-top:8px">⚠ 缺门诊号，请先补全再核对</div>':'')+
+      (r.image?'<img src="'+r.image+'" style="width:100%;max-height:180px;object-fit:contain;border-radius:10px;margin-top:10px" alt="单据">':'')+
+      '<div class="btn-row" style="margin-top:10px">'+
+        '<button class="btn btn-g btn-sm" data-act="vfEdit" data-id="'+esc(r._id)+'">修改 / 核对字段</button>'+
+        '<button class="btn '+(r.verified?'btn-g':'btn-p')+' btn-sm" data-act="vfToggle" data-id="'+esc(r._id)+'">'+(r.verified?'撤销核对':'核对无误')+'</button>'+
+      '</div></div>';
+  }).join(''):'<div class="empty">'+(verifyBasis()==='created'?'这一天还没有录入单据':'这一天没有对应单据日期的单据')+'\n可切换「按单据日期」试试</div>';
+}
+async function vfToggle(id){
+  const r=S.records.find(x=>x._id===id); if(!r) return;
+  r.verified=!r.verified; r.updatedAt=new Date().toISOString();
+  await storePut('records',r); renderVerify(); toast(r.verified?'已标记核对无误':'已撤销核对');
+}
+function vfEdit(id){
+  const r=S.records.find(x=>x._id===id); if(!r) return;
+  S.verify.editId=id; const p=r.patient||{};
+  $('#sheetTitle').textContent='核对 / 修改核对三项';
+  $('#sheetBody').innerHTML=
+    '<label class="fl">性别</label><input type="text" id="vfSex" value="'+esc(p.sex||'')+'">'+
+    '<label class="fl">年龄</label><input type="text" id="vfAge" value="'+esc(p.age||'')+'">'+
+    '<label class="fl">门诊号</label><input type="text" id="vfNo" value="'+esc(r.clinicNo||'')+'">'+
+    '<label class="fl">单据日期</label><input type="date" id="vfDocDate" value="'+esc(r.docDate||'')+'">'+
+    '<label class="fl" style="margin-top:12px"><input type="checkbox" id="vfFinalChk" style="width:auto;margin-right:8px"'+(r.finalConfirmed?' checked':'')+'> 最终确认</label>'+
+    (r.image?'<img src="'+r.image+'" style="width:100%;border-radius:10px;margin-top:12px" alt="单据">':'');
+  $('#sheetFoot').innerHTML='<button class="btn btn-g" data-act="closeSheet">取消</button><button class="btn btn-p" data-act="vfSave">保存</button>';
+  $('#mask').classList.remove('hidden'); $('#sheet').classList.remove('hidden');
+}
+async function vfSave(){
+  const r=S.records.find(x=>x._id===S.verify.editId); if(!r) return;
+  const p=r.patient||{}, logs=[], at=new Date().toISOString();
+  [['vfSex','sex'],['vfAge','age']].forEach(([id,k])=>{
+    const el=document.getElementById(id);
+    if(el&&String(p[k]||'')!==el.value){ logs.push({at,action:'核对页改核对字段',field:k,from:p[k]||'',to:el.value}); p[k]=el.value; }
+  });
+  const no=document.getElementById('vfNo'), dd=document.getElementById('vfDocDate'), fin=document.getElementById('vfFinalChk');
+  if(no&&String(r.clinicNo||'')!==no.value){ logs.push({at,action:'核对页改门诊号',field:'clinicNo',from:r.clinicNo,to:no.value}); r.clinicNo=no.value; }
+  if(dd&&String(r.docDate||'')!==dd.value){ logs.push({at,action:'核对页改日期',field:'docDate',from:r.docDate,to:dd.value}); r.docDate=dd.value; }
+  if(fin&&!!r.finalConfirmed!==fin.checked){ logs.push({at,action:'最终确认',field:'finalConfirmed',from:!!r.finalConfirmed,to:fin.checked}); r.finalConfirmed=fin.checked; }
+  r.patient=p; r.updatedAt=at; r.editLog=(r.editLog||[]).concat(logs);
+  await storePut('records',r); closeSheet(); renderVerify(); toast('已保存 '+logs.length+' 处修改');
+}
+function exportVerifyCsv(){
+  const list=S.verify.list||verifyRecords(), flags=S.verify.flags||dupFlags(list);
+  const paper=S.verify.paper;
+  // v10：无姓名列
+  const cols=['录入日期','单据日期','门诊号','性别','年龄','操作项数','执行人','已核对','最终确认','疑似重复','纸单总数','系统张数','差额'];
+  const lines=[cols.join(',')];
+  list.forEach(r=>{
+    const p=r.patient||{};
+    lines.push([localDateOf(r.createdAt),r.docDate,r.clinicNo,p.sex,p.age,
+      r.itemCount||0,Array.from(new Set((r.items||[]).map(x=>normName(x.executor)))).join('、'),
+      r.verified?'是':'否',r.finalConfirmed?'是':'否',flags[r._id]?'是':'否',
+      paper===null?'':paper,list.length,paper===null?'':(list.length-paper)].map(csvCell).join(','));
+  });
+  download('眼科当日核对表_'+verifyDate()+'.csv','\uFEFF'+lines.join('\r\n'),'text/csv;charset=utf-8');
+  toast('核对表已导出（含门诊号/性别/年龄，请妥善保管）');
+}
+
+/* ---------------------------------------------------------------- 样本 / 标定 */
+function renderSamples(){
+  $('#sampleChecks').innerHTML='<div style="display:grid;grid-template-columns:1fr 1fr;gap:0 14px">'+
+    CONFIG.CHECK_ITEMS.concat(CONFIG.TREAT_ITEMS).map(it=>{
+      const on=!!S.sample.checked[it.key];
+      return '<div class="chk '+(on?'on':'')+'" data-act="toggleSampleCheck" data-k="'+esc(it.key)+'">'+
+        '<div class="box">'+(on?'✓':'')+'</div><div class="chk-main"><div class="chk-name" style="font-size:13.5px">'+esc(it.label)+'</div></div></div>';
+    }).join('')+'</div>';
+  $('#sampleDate').value=S.sample.date||'';
+  $('#sampleClinic').value=S.sample.clinic||'';
+  $('#sampleNote').value=S.sample.note||'';
+  $('#sampleListTag').textContent='共 '+S.samples.length+' 份';
+  $('#saveSampleBtn').disabled=!S.sample.image;
+  $('#sampleUpTag').textContent=S.sample.image?'已选择':'未选择';
+  $('#sampleList').innerHTML=S.samples.length?S.samples.map(x=>
+    '<div class="si">'+
+      (x.image?'<img src="'+x.image+'" alt="样本" data-act="previewSample" data-id="'+esc(x._id)+'">':'<div style="width:52px;height:66px;background:#E9EEF5;border-radius:8px;flex:none"></div>')+
+      '<div class="flex1"><div style="font-size:14.5px;font-weight:500;color:#1F3A5F">'+esc(x.date||x.clinic||'（未标注）')+'</div>'+
+      '<div class="muted">'+esc(String(x.createdAt||'').slice(0,16).replace('T',' '))+' · 勾选 '+Object.values(x.checked||{}).filter(Boolean).length+' 项</div></div>'+
+      '<div class="si-del" data-act="delSample" data-id="'+esc(x._id)+'">删除</div>'+
+    '</div>').join(''):'<div class="empty">还没有样本\n上传填好的手写实物照吧</div>';
+  renderCompare();
+}
+function renderCompare(){
+  const c=S.sample.compare||[];
+  $('#cmpTag').textContent=c.length?('差异 '+c.filter(x=>!x.same).length+' 项'):'未运行';
+  $('#cmpResult').innerHTML=c.length?
+    '<table class="cmp"><tr><th>字段</th><th>标注值</th><th>OCR 值</th><th>可信度</th></tr>'+
+    c.map(x=>'<tr class="'+(x.same?'':'bad')+'"><td>'+esc(x.label)+'</td><td>'+esc(x.truth||'—')+'</td><td>'+esc(x.ocr||'—')+'</td><td>'+(x.same?'✓':'✕')+' '+x.percent+'%</td></tr>').join('')+
+    '</table>'+
+    (S.sample.blocks.length?'<div class="notice notice-blue" style="margin-top:12px">本次读到 '+S.sample.blocks.length+' 个文字块。把这张图<b>发到对话里</b>，我就能据这些坐标填准 <code>CONFIG.RECT</code>。</div>':''):'';
+}
+async function runCompare(){
+  if(!S.sample.image){ toast('请先上传样本图片'); return; }
+  const btn=$('#cmpBtn'); btn.disabled=true; btn.textContent='识别中…';
+  try{
+    const res=await runOCR(S.sample.image);
+    const head=extractHead(res);
+    const truth={docDate:normDate(S.sample.date),clinicNo:String(S.sample.clinic||'').trim()};
+    const compare=CONFIG.HEAD_FIELDS.map(f=>{
+      const h=head[f.key]||{}, tv=truth[f.key]||'', ov=String(h.value||'');
+      return {key:f.key,label:f.label,truth:tv,ocr:ov,
+        confidence:Number(h.confidence||0),percent:Math.floor(Number(h.confidence||0)*100),
+        same:String(tv).trim().toLowerCase()===String(ov).trim().toLowerCase()};
+    });
+    S.sample.compare=compare; S.sample.blocks=(res.blocks||[]).map(b=>({
+      text:b.text,x:b.x,y:b.y,w:b.w,h:b.h,confidence:b.confidence
+    }));
+    renderCompare(); toast('差异 '+compare.filter(x=>!x.same).length+' 项');
+  }catch(e){ toast(e.message||'识别失败'); }
+  finally{ btn.disabled=false; btn.textContent='运行识别并比对'; }
+}
+async function saveSample(){
+  if(!S.sample.image){ toast('请先上传样本图片'); return; }
+  const doc={_id:uid(),image:S.sample.image,date:S.sample.date||'',clinic:S.sample.clinic||'',
+             checked:Object.assign({},S.sample.checked),note:S.sample.note||'',
+             compare:S.sample.compare||[],blocks:S.sample.blocks||[],
+             api:S.settings.mode,createdAt:new Date().toISOString()};
+  S.samples.unshift(doc); await storePut('samples',doc);
+  S.sample={image:'',date:'',clinic:'',checked:{},note:'',compare:[],blocks:[]};
+  $('#sampleFrame').innerHTML='<span>点击拍照或从相册选择</span>';
+  renderSamples(); toast('样本已保存到本机'); refreshHome();
+}
+async function delSample(id){
+  const ok=await confirmBox('删除样本','仅删除本机这条样本，不影响已录入的单据。继续？','删除',true);
+  if(!ok) return;
+  S.samples=S.samples.filter(x=>x._id!==id); await storeDel('samples',id);
+  renderSamples(); toast('已删除');
+}
+function previewSample(id){
+  const x=S.samples.find(y=>y._id===id); if(!x||!x.image) return;
+  $('#sheetTitle').textContent='样本原图';
+  $('#sheetBody').innerHTML='<img src="'+x.image+'" style="width:100%;border-radius:10px" alt="样本原图">'+
+    (x.note?'<div class="muted" style="margin-top:10px">备注：'+esc(x.note)+'</div>':'')+
+    '<div class="muted" style="margin-top:8px">文字块 '+((x.blocks||[]).length)+' 个 · 标注日期 '+esc(x.date||'—')+'</div>';
+  $('#sheetFoot').innerHTML='<button class="btn btn-g" data-act="closeSheet">关闭</button>';
+  $('#mask').classList.remove('hidden'); $('#sheet').classList.remove('hidden');
+}
+
+/* ---------------------------------------------------------------- 设置 */
+function syncSettingsUI(){
+  const c=S.settings;
+  $('#cfgMode').value=c.mode; $('#cfgUrl').value=c.url||''; $('#cfgToken').value=c.token||'';
+  $('#cfgSid').value=c.sid||''; $('#cfgSkey').value=c.skey||''; $('#cfgRegion').value=c.region||'ap-guangzhou';
+  $('#cfgApi').value=c.api||'handwriting'; $('#cfgTh').value=String(c.threshold||0.9);
+  $('#cfgRequire').value=String(c.requireReview); $('#cfgMask').value=String(c.mask);
+  $('#cfgCapture').value=String(c.capturePatient); $('#cfgAutoFrame').value=String(c.autoFrame);
+  $('#cfgUploadMask').value=String(c.uploadMask===undefined?1:c.uploadMask);
+  $('#cfgExecHint').value=String(c.execHint); $('#cfgSignCrop').value=String(c.signCrop);
+  $('#cfgQc').value=String(c.qc);
+  $('#qcOpenBtn').classList.toggle('hidden',Number(c.qc)===0);
+  $('#cfgStaff').value=(c.staff||[]).join('\n');
+  $('#cfgAlias').value=Object.entries(c.aliases||{}).map(([k,v])=>k+' = '+v).join('\n');
+  $('#cfgRelay').classList.toggle('hidden',c.mode!=='relay');
+  $('#cfgDirect').classList.toggle('hidden',c.mode!=='direct');
+  let info='存储：本次会话内存（不写磁盘、不读历史） · 本次单据 '+S.records.length+
+    ' 张 · 样本 '+S.samples.length+' 份';
+  if('storage' in navigator && navigator.storage && navigator.storage.estimate){
+    navigator.storage.estimate().then(e=>{
+      $('#storageInfo').textContent=info+' · 已用约 '+Math.round((e.usage||0)/1048576)+' MB / 配额约 '+Math.round((e.quota||0)/1048576)+' MB';
+    }).catch(()=>{});
+  }
+  $('#storageInfo').textContent=info;
+  // v8：只读体检——图片是 iOS 网页应用长期最大的内存/配额压力，给出真实占用
+  let imgChars=0, withImg=0;
+  S.records.forEach(r=>{
+    const n=String(r.image||'').length+String(r.rawImage||'').length;
+    if(n>0){ withImg++; imgChars+=n; }
+  });
+  const mb=imgChars*0.75/1048576;   // base64 约 4/3 膨胀，回落成字节
+  $('#imgStorageInfo').textContent=withImg
+    ? ('本次页面内图片约 '+mb.toFixed(1)+' MB（'+withImg+' 张，平均 '+
+       (mb*1024/withImg).toFixed(0)+' KB/张）；关闭页面即释放，请当场导出 CSV 汇总')
+    : '图片占用：暂无（未录入带图单据）';
+}
+function parseAliases(txt){
+  const out={};
+  String(txt||'').split(/\n/).forEach(line=>{
+    const m=line.match(/^\s*([^=]+?)\s*=\s*(.+?)\s*$/);
+    if(m) out[m[1].trim()]=m[2].trim();
+  });
+  return out;
+}
+async function onSettingChange(){
+  const c=S.settings;
+  c.mode=$('#cfgMode').value; c.url=$('#cfgUrl').value.trim(); c.token=$('#cfgToken').value.trim();
+  c.sid=$('#cfgSid').value.trim(); c.skey=$('#cfgSkey').value.trim(); c.region=$('#cfgRegion').value.trim();
+  c.api=$('#cfgApi').value; c.threshold=Number($('#cfgTh').value)||0.9;
+  c.requireReview=Number($('#cfgRequire').value); c.mask=Number($('#cfgMask').value);
+  c.capturePatient=Number($('#cfgCapture').value); c.autoFrame=Number($('#cfgAutoFrame').value);
+  c.uploadMask=Number($('#cfgUploadMask').value);
+  c.execHint=Number($('#cfgExecHint').value); c.signCrop=Number($('#cfgSignCrop').value);
+  c.qc=Number($('#cfgQc').value);
+  if(c.qc===0 && qcState.running) stopQC();
+  $('#qcOpenBtn').classList.toggle('hidden',c.qc===0);
+  c.staff=$('#cfgStaff').value.split(/\n/).map(s=>s.trim()).filter(Boolean);
+  c.aliases=parseAliases($('#cfgAlias').value);
+  await saveSettings(c);
+  $('#cfgRelay').classList.toggle('hidden',c.mode!=='relay');
+  $('#cfgDirect').classList.toggle('hidden',c.mode!=='direct');
+  if(S.scan.step==='confirm'){
+    S.scan.threshold=c.threshold;
+    S.scan.sigs=(c.signCrop!==0 && (S.scan.frame.method==='quad'||S.scan.frame.method==='bbox'))
+      ? await buildSignatureCrops(S.scan.image) : {};
+    applyDerived(derive()); renderCheckList(); renderTreatExec(); renderHead(); updateCounts();
+  }
+  refreshModeLabels();
+}
+function download(name,content,type){
+  const blob=new Blob([content],{type:type||'text/plain;charset=utf-8'});
+  const a=document.createElement('a'), url=URL.createObjectURL(blob);
+  a.href=url; a.download=name; document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(url); a.remove(); },800);
+}
+function csvCell(v){
+  let s=String(v===undefined||v===null?'':v).replace(/"/g,'""');
+  return /[",\n\r]/.test(s)?'"'+s+'"':s;
+}
+function exportCsv(){
+  const cols=['单据日期','门诊号(打码)','单据ID','项目类别','项目','眼别','执行人','次数','状态'];
+  const lines=[cols.join(',')];
+  S.records.filter(r=>r.status!=='void').forEach(r=>{
+    (r.items||[]).forEach(it=>lines.push([
+      r.docDate,r.clinicNo,String(r._id).slice(-6),it.cat,it.itemLabel,it.eye||'',
+      normName(it.executor),'1','正常'
+    ].map(csvCell).join(',')));
+  });
+  download('眼科工作量明细_'+today()+'.csv','\uFEFF'+lines.join('\r\n'),'text/csv;charset=utf-8');
+  toast('已导出 '+(lines.length-1)+' 条明细');
+}
+/* ---------------------------------------------------------------- v7 按日对比 */
+const CMP_CATS=['检查项目','治疗项目'];
+function cmpDates(){
+  if(!S.stats.cmpA) S.stats.cmpA=today();
+  if(!S.stats.cmpB) S.stats.cmpB=daysAgo(1);
+  return [S.stats.cmpA,S.stats.cmpB];
+}
+// 与 statsRows 同口径：排除作废（allItems 已做）、按 docDate、沿用确认状态筛选
+function cmpRowsFor(rows,d){
+  const fin=S.stats.final||'all';
+  return rows.filter(x=>{
+    if(String(x.docDate||'')!==d) return false;
+    const fc=x.finalConfirmed;
+    if(fin==='yes'&&!fc) return false;
+    if(fin==='no'&&fc) return false;
+    return true;
+  });
+}
+function buildDayCompare(a,b,rows){
+  const src=rows||allItems();           // 兼容直接调用；renderStats 会传入同一份扁平数组
+  const ra=cmpRowsFor(src,a), rb=cmpRowsFor(src,b);
+  const execs=Array.from(new Set(ra.concat(rb).map(x=>normName(x.executor)).filter(Boolean))).sort();
+  const n=(rows,cat,e)=>rows.filter(x=>(x.cat||'')===cat && normName(x.executor)===e).length;
+  const cats={};
+  CMP_CATS.forEach(c=>{
+    const by={}; execs.forEach(e=>by[e]={a:n(ra,c,e),b:n(rb,c,e)});
+    cats[c]={by, a:ra.filter(x=>(x.cat||'')===c).length, b:rb.filter(x=>(x.cat||'')===c).length};
+  });
+  const byTotal={};
+  execs.forEach(e=>byTotal[e]={a:CMP_CATS.reduce((s,c)=>s+n(ra,c,e),0),
+                                 b:CMP_CATS.reduce((s,c)=>s+n(rb,c,e),0)});
+  return {a,b,execs,cats,byTotal,aTotal:ra.length,bTotal:rb.length,
+          aDocs:new Set(ra.map(x=>x.docId)).size,bDocs:new Set(rb.map(x=>x.docId)).size};
+}
+function cmpDeltaHTML(d){
+  const cls=d>0?'cmp-d-up':(d<0?'cmp-d-down':'cmp-d-flat');
+  return '<span class="'+cls+'">'+(d>0?'+':'')+d+'</span>';
+}
+function cmpCellHTML(v){
+  return '<div class="cmp-v">'+v.a+'</div><div class="cmp-b">B '+v.b+' · Δ '+cmpDeltaHTML(v.a-v.b)+'</div>';
+}
+function renderDayCompare(rows){
+  const [a,b]=cmpDates();
+  $('#cmpDateA').value=a; $('#cmpDateB').value=b;
+  const t=buildDayCompare(a,b,rows), box=$('#cmpBox');
+  if(!t.execs.length){
+    const finTxt=S.stats.final==='all'?'全部状态':(S.stats.final==='yes'?'仅已确认':'仅未确认');
+    box.innerHTML='<div class="empty">这两天都没有符合条件的操作\n换个日期，或检查「确认状态」筛选</div>';
+    $('#cmpHint').textContent='A 日 '+a+'：0 次 · B 日 '+b+'：0 次（按单据日期、排除已作废、'+finTxt+'）';
+    return;
+  }
+  let h='<table class="xtab cmp-tab"><thead><tr><th>大类</th>'+
+    t.execs.map(e=>'<th>'+esc(e)+'</th>').join('')+'<th>合计</th></tr></thead><tbody>';
+  CMP_CATS.forEach(c=>{
+    const row=t.cats[c];
+    h+='<tr'+(row.a+row.b===0?' class="zero-day"':'')+'><td class="nm">'+esc(c)+'</td>'+
+      t.execs.map(e=>'<td>'+cmpCellHTML(row.by[e])+'</td>').join('')+
+      '<td>'+cmpCellHTML({a:row.a,b:row.b})+'</td></tr>';
+  });
+  h+='<tr class="sum"><td class="nm">合计</td>'+
+    t.execs.map(e=>'<td>'+cmpCellHTML(t.byTotal[e])+'</td>').join('')+
+    '<td>'+cmpCellHTML({a:t.aTotal,b:t.bTotal})+'</td></tr></tbody></table>';
+  box.innerHTML=h;
+  const d=t.aTotal-t.bTotal;
+  $('#cmpHint').innerHTML='<b>A '+esc(a)+'</b>（'+t.aDocs+' 张 / '+t.aTotal+' 次） vs '+
+    '<b>B '+esc(b)+'</b>（'+t.bDocs+' 张 / '+t.bTotal+' 次） · 总差值 Δ '+
+    cmpDeltaHTML(d)+' · 沿用「'+(S.stats.final==='all'?'全部状态':(S.stats.final==='yes'?'仅已确认':'仅未确认'))+'」';
+}
+function exportDayCompareCsv(){
+  const [a,b]=cmpDates(), t=buildDayCompare(a,b);
+  const lines=[['大类','执行人','A日('+a+')','B日('+b+')','差值(A-B)'].join(',')];
+  CMP_CATS.forEach(c=>{
+    const row=t.cats[c];
+    t.execs.forEach(e=>lines.push([c,e,row.by[e].a,row.by[e].b,row.by[e].a-row.by[e].b].map(csvCell).join(',')));
+    lines.push([c,'合计',row.a,row.b,row.a-row.b].map(csvCell).join(','));
+  });
+  t.execs.forEach(e=>lines.push(['合计',e,t.byTotal[e].a,t.byTotal[e].b,t.byTotal[e].a-t.byTotal[e].b].map(csvCell).join(',')));
+  lines.push(['合计','合计',t.aTotal,t.bTotal,t.aTotal-t.bTotal].map(csvCell).join(','));
+  download('眼科按日对比_A'+a+'_B'+b+'.csv','\uFEFF'+lines.join('\r\n'),'text/csv;charset=utf-8');
+  toast('按日对比已导出（'+a+' vs '+b+'）');
+}
+
+function exportCrossCsv(){
+  const rows=statsRows(), t=buildItemCrossTab(rows);
+  const lines=[['项目','类别'].concat(t.execs).concat(['合计']).join(',')];
+  t.defs.forEach((d,i)=>{
+    lines.push([d.label,d.cat].concat(t.execs.map(e=>t.cells[d.key][e]||0)).concat([d.total]).map(csvCell).join(','));
+    const next=t.defs[i+1];
+    if(!next||next.cat!==d.cat){
+      const ds=t.defs.filter(z=>z.cat===d.cat);
+      lines.push([d.cat+' · 小计',d.cat]
+        .concat(t.execs.map(e=>ds.reduce((s,z)=>s+(t.cells[z.key][e]||0),0)))
+        .concat([ds.reduce((s,z)=>s+z.total,0)]).map(csvCell).join(','));
+    }
+  });
+  lines.push(['合计',''].concat(t.execs.map(e=>t.defs.reduce((s,d)=>s+(t.cells[d.key][e]||0),0))).concat([t.grand]).map(csvCell).join(','));
+  const tag=S.stats.range==='today'?'今日_'+today()
+          : S.stats.range==='day'?'指定日_'+(S.stats.date||today())
+          : S.stats.range;
+  download('眼科项目汇总_'+tag+'.csv','\uFEFF'+lines.join('\r\n'),'text/csv;charset=utf-8');
+  toast('项目汇总已导出（'+(rows._text||'')+'）');
+}
+function exportJson(){
+  const data={_format:'eye-workload-ios-backup-v1',exportedAt:new Date().toISOString(),
+    settings:S.settings,records:S.records,samples:S.samples};
+  download('眼科工作量统计_备份_'+today()+'.json',JSON.stringify(data),'application/json;charset=utf-8');
+  toast('备份已导出，可保存到「文件」App 或发给我做标定');
+}
+async function importJson(file){
+  try{
+    const txt=await file.text(), j=JSON.parse(txt);
+    if(!Array.isArray(j.records)||!Array.isArray(j.samples)) throw new Error('备份格式不正确');
+    const ok=await confirmBox('导入备份','将用备份覆盖本机现有 '+S.records.length+' 张单据与 '+S.samples.length+' 份样本。继续？','覆盖导入',true);
+    if(!ok) return;
+    await storeClear(['records','samples']);
+    S.records=j.records; S.samples=j.samples;
+    for(const r of S.records) await storePut('records',r);
+    for(const s of S.samples) await storePut('samples',s);
+    if(j.settings){ S.settings=Object.assign({},DEFAULTS,j.settings); await saveSettings(S.settings); }
+    syncSettingsUI(); refreshHome(); toast('导入完成');
+  }catch(e){ toast('导入失败：'+e.message); }
+}
+async function clearAll(){
+  const ok=await confirmBox('清空本次数据',
+    '将清空本次会话的 '+S.records.length+' 张单据与 '+S.samples.length+' 份样本（只影响当前页面）。\n建议先导出 CSV。','确认清空',true);
+  if(!ok) return;
+  S.records=[]; S.samples=[];
+  MEM.kv=Object.create(null); S.settings=JSON.parse(JSON.stringify(DEFAULTS));
+  try{ await storeClear(['records','samples']); }catch(e){}
+  syncSettingsUI(); refreshHome();
+  if(S.view==='records') renderRecords(); if(S.view==='stats') renderStats();
+  toast('本次数据已清空');
+}
+
+/* ---------------------------------------------------------------- 事件委托 */
+document.addEventListener('click', async e=>{
+  const t=e.target.closest('[data-act]'); if(!t) return;
+  const a=t.dataset.act, k=t.dataset.k, id=t.dataset.id, v=t.dataset.v, i=t.dataset.i;
+  switch(a){
+    case 'go': go(v); break;
+    case 'toggleFrameView': S.scan.showRaw=!S.scan.showRaw; renderScan(); break;
+    case 'viewUpload': {
+      const up=S.lastUpload||{};
+      if(!up.masked||!up.image){ toast('本次未上传图片（演示模式不打码、不联网）'); break; }
+      const nm=up.level===2?'姓名/性别/年龄/门诊号':'患者姓名';
+      $('#sheetTitle').textContent='实际上传给识别服务的图 · '+nm+'已打码';
+      $('#sheetBody').innerHTML='<img src="'+up.image+'" style="width:100%;border-radius:10px;background:#FAFBFD" alt="已打码的上传图">'+
+        '<div class="muted" style="margin-top:10px">白色块为不可逆遮盖，识别服务读不到该区域；本机保留完整原图，可在确认页点「看原图」对照。'+
+        '打码字段请在本页手工填写后逐条确认。</div>';
+      $('#sheetFoot').innerHTML='<button class="btn btn-g" data-act="closeSheet">关闭</button>';
+      $('#mask').classList.remove('hidden'); $('#sheet').classList.remove('hidden');
+      break;
+    }
+    case 'applyAllChecks': await applyExecutor(false); break;
+    case 'applyWholeDoc': await applyExecutor(true); break;
+    case 'applyExecHints': applyExecHints(); break;
+    case 'zoomSig': {
+      const u=(S.scan.sigs||{})[k]; if(!u) break;
+      const nm={vision:'视力检查',slitlamp:'裂隙灯检查',fundus:'散瞳眼底检查',treat:'治疗项目'}[k]||k;
+      $('#sheetTitle').textContent=nm+' · 本行笔迹';
+      $('#sheetBody').innerHTML='<img src="'+u+'" style="width:100%;border-radius:10px;background:#FAFBFD" alt="本行签名">'+
+        '<div class="muted" style="margin-top:10px">对照随包「眼科执行人笔迹对照卡」选人；这只是辅助图，系统不会自动认字迹。</div>';
+      $('#sheetFoot').innerHTML='<button class="btn btn-g" data-act="closeSheet">关闭</button>';
+      $('#mask').classList.remove('hidden'); $('#sheet').classList.remove('hidden');
+      break;
+    }
+    case 'bulkBack': S.scan.bulkCustom=false; S.scan.bulkName=''; renderBulkExec(); break;
+    case 'setFinal': S.stats.final=k; S.stats.drill=''; renderStats(); break;
+    case 'exportCrossCsv': exportCrossCsv(); break;
+    case 'crossCell': openCrossCell(k,t.dataset.e); break;
+    case 'saveCrossExec': await saveCrossExec(); break;
+    case 'exportVerifyCsv': exportVerifyCsv(); break;
+    case 'vfToggle': await vfToggle(id); break;
+    case 'vfEdit': vfEdit(id); break;
+    case 'vfSave': await vfSave(); break;
+    case 'refreshHome': refreshHome(); toast('已刷新'); break;
+    case 'takePhoto': pickImage('camera','scan'); break;
+    case 'pickAlbum': pickImage('album','scan'); break;
+    case 'qcOpen': await openQC(); break;
+    case 'qcClose': stopQC(); break;
+    case 'qcCapture': await qcCapture(); break;
+    case 'qcFallback': stopQC(); pickImage('camera','scan'); break;
+    case 'sampleTake': pickImage('camera','sample'); break;
+    case 'sampleAlbum': pickImage('album','sample'); break;
+    case 'scanReset':
+      S.scan={step:'pick',image:'',docId:'',threshold:S.scan.threshold,head:{},checked:{},
+              eye:'',execCheck:{},execTreat:'',custom:{},review:[],pending:0,submitting:false,ocrText:'',bulkName:'',bulkCustom:false,showRaw:false,rawImage:'',frame:{method:'off'},sigs:{}};
+      $('#pickFrame').innerHTML='<span>拍好后在这里预览</span><div class="corner c1"></div><div class="corner c2"></div><div class="corner c3"></div><div class="corner c4"></div>';
+      renderScan(); break;
+    case 'toggleCheck': if(e.target.closest('[data-act="execSelect"],[data-act="execCustom"],[data-act="execBack"],[data-act="setEye"],[data-act="zoomSig"]')) return; toggleCheck(k); break;
+    case 'setEye': e.stopPropagation(); setEye(v); break;
+    case 'toggleSampleCheck': S.sample.checked[k]=!S.sample.checked[k]; renderSamples(); break;
+    case 'execBack': e.stopPropagation(); execBack(k); break;
+    case 'confirmReview': e.stopPropagation(); confirmReview(k); break;
+    case 'focusReview': focusReview(k); break;
+    case 'submit': await submitRecord(); break;
+    case 'moreRecords': S.rec.limit=(S.rec.limit||30)+30; renderRecords(); break;
+    case 'clearFilter': $('#fStart').value='';$('#fEnd').value='';$('#fKw').value=''; reloadRecords(); break;
+    case 'reloadRecords': reloadRecords(); break;
+    case 'openEdit': openEdit(id); break;
+    case 'saveEdit': await saveEdit(); break;
+    case 'voidRecord': await voidRecord(); break;
+    case 'closeSheet': if(window.__dlg) window.__dlg(false); else closeSheet(); break;
+    case 'dlgNo': if(window.__dlg) window.__dlg(false); break;
+    case 'dlgYes': if(window.__dlg) window.__dlg(true); break;
+    case 'setRange': S.stats.range=k; S.stats.drill=''; renderStats(); break;
+    case 'goTodayStats': S.stats.range='today'; S.stats.drill=''; go('stats'); break;
+    case 'cmpSwap': {
+      const [a,b]=cmpDates(); S.stats.cmpA=b; S.stats.cmpB=a;
+      $('#cmpDateA').value=b; $('#cmpDateB').value=a; renderDayCompare(); break;
+    }
+    case 'exportDayCompareCsv': exportDayCompareCsv(); break;
+    case 'setGroup': S.stats.group=k; S.stats.drill=''; renderStats(); break;
+    case 'drill': S.stats.drill=k; renderStats(); break;
+    case 'drillClear': S.stats.drill=''; renderStats(); break;
+    case 'runCompare': await runCompare(); break;
+    case 'saveSample': await saveSample(); break;
+    case 'delSample': await delSample(id); break;
+    case 'previewSample': previewSample(id); break;
+    case 'exportCsv': exportCsv(); break;
+    case 'exportJson': exportJson(); break;
+    case 'importJson': $('#fileJson').value=''; $('#fileJson').click(); break;
+    case 'clearAll': await clearAll(); break;
+    case 'clearSession': await clearAll(); break;
+  }
+}, {passive:false});
+
+/* 表单类元素没有 data-act 祖先或直接就是目标，必须读 e.target */
+document.addEventListener('input', e=>{
+  const t=e.target, act=t.dataset&&t.dataset.act;
+  if(act==='headInput') onHeadInput(t.dataset.k,t.value);
+  if(act==='execCustom') onExecCustom(t.dataset.k,t.value);
+  if(act==='bulkName') S.scan.bulkName=t.value;
+  if(t.id==='sampleNote') S.sample.note=t.value;
+  if(t.id==='sampleClinic') S.sample.clinic=t.value;
+});
+document.addEventListener('change', e=>{
+  const t=e.target, act=t.dataset&&t.dataset.act;
+  if(act==='headInput') onHeadInput(t.dataset.k,t.value);
+  if(act==='execSelect') onExecSelect(t.dataset.k,t.value);
+  if(act==='execCustom') onExecCustom(t.dataset.k,t.value);
+  if(act==='editExec'||act==='crossExec'){ /* 保存时统一读取 */ }
+  if(act==='bulkSelect'){
+    if(t.value==='__custom__'){ S.scan.bulkCustom=true; S.scan.bulkName=''; }
+    else { S.scan.bulkCustom=false; S.scan.bulkName=t.value; }
+    renderBulkExec();
+  }
+  if(act==='bulkName') S.scan.bulkName=t.value;
+  if(t.id && t.id.indexOf('cfg')===0) onSettingChange();
+  if(t.id==='statDate'){ S.stats.date=t.value||today(); S.stats.drill=''; renderStats(); }
+  if(t.id==='cmpDateA'||t.id==='cmpDateB'){
+    if(t.id==='cmpDateA') S.stats.cmpA=t.value||today();
+    else S.stats.cmpB=t.value||daysAgo(1);
+    renderDayCompare();
+  }
+  if(t.id==='vfDate'||t.id==='vfBasis'||t.id==='vfPaper') renderVerify();
+  if(t.id==='fStart'||t.id==='fEnd') reloadRecords();
+  if(t.id==='sampleDate') S.sample.date=t.value;
+  if(t.id==='sampleClinic') S.sample.clinic=t.value;
+});
+$('#fileCamera').addEventListener('change',e=>handleFile(e,fileTarget||''));
+$('#fileAlbum').addEventListener('change',e=>handleFile(e,fileTarget||''));
+$('#fileJson').addEventListener('change',e=>{ const f=e.target.files&&e.target.files[0]; if(f) importJson(f); });
+$('#fKw').addEventListener('keydown',e=>{ if(e.key==='Enter') reloadRecords(); });
+$('#prevImg').addEventListener('click',()=>{
+  if(!S.scan.image) return;
+  $('#sheetTitle').textContent='单据原图';
+  $('#sheetBody').innerHTML='<img src="'+S.scan.image+'" style="width:100%;border-radius:10px" alt="单据原图">';
+  $('#sheetFoot').innerHTML='<button class="btn btn-g" data-act="closeSheet">关闭</button>';
+  $('#mask').classList.remove('hidden'); $('#sheet').classList.remove('hidden');
+});
+$('#sampleFrame').addEventListener('click',()=>pickImage('album','sample'));
+$('#mask').addEventListener('click',()=>{ if(window.__dlg) window.__dlg(false); else closeSheet(); });
+
+/* ---------------------------------------------------------------- 退后台与卸载 */
+document.addEventListener('visibilitychange',()=>{
+  if(!qcState.running) return;
+  if(document.hidden) qcPause(); else qcResume();
+});
+window.addEventListener('pagehide',()=>{ if(qcState.running) stopQC(); });
+
+/* ---------------------------------------------------------------- 启动 */
+(async function(){
+  await initState();
+  refreshModeLabels(); refreshHome(); renderSamples();
+  if('serviceWorker' in navigator){
+    try{ await navigator.serviceWorker.register('./sw.js',{scope:'./'}); }catch(e){ /* file:// 下静默 */ }
+  }
+})();
+</script>
+</body>
+</html>
